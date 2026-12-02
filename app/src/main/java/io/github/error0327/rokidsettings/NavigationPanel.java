@@ -1,0 +1,120 @@
+package io.github.error0327.rokidsettings;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.util.function.Predicate;
+
+final class NavigationPanel extends FrameLayout {
+    static final int POSITION_COUNT = 7;
+    static final int DEFAULT_POSITION = 2;
+    private static final int GREEN = 0xFF76F4A2;
+    private static final int MUTED = 0xFFAAC7B5;
+
+    private final Predicate<KeyEvent> handleKey;
+    private final Runnable releaseKeys;
+    private final LinearLayout menu;
+    private final TextView title;
+    private final TextView previous;
+    private final TextView selected;
+    private final TextView next;
+    private final TextView help;
+    private int position = DEFAULT_POSITION;
+
+    NavigationPanel(Context context, Predicate<KeyEvent> handleKey, Runnable releaseKeys) {
+        super(context);
+        this.handleKey = handleKey;
+        this.releaseKeys = releaseKeys;
+        setBackgroundColor(Color.BLACK);
+        setFocusableInTouchMode(true);
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+
+        menu = new LinearLayout(context);
+        menu.setOrientation(LinearLayout.VERTICAL);
+        LayoutParams layout = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        layout.setMarginStart(dp(24));
+        layout.setMarginEnd(dp(24));
+        addView(menu, layout);
+
+        title = addRow(17, GREEN, true, 1, 36);
+        previous = addRow(17, MUTED, false, 1, 36);
+        selected = addRow(23, GREEN, true, 2, 58);
+        selected.setHeight(Math.max(dp(64), 2 * selected.getLineHeight() + dp(10)));
+        GradientDrawable outline = new GradientDrawable();
+        outline.setColor(0xFF102519);
+        outline.setCornerRadius(dp(12));
+        outline.setStroke(dp(2), GREEN);
+        selected.setBackground(outline);
+        next = addRow(17, MUTED, false, 1, 36);
+        help = addRow(14, MUTED, false, 1, 32);
+    }
+
+    void show(CharSequence heading, String before, String current, String after, String hint,
+              int verticalPosition) {
+        update(title, heading);
+        update(previous, before);
+        update(selected, current);
+        update(next, after);
+        update(help, hint);
+        if (position != verticalPosition) {
+            position = verticalPosition;
+            requestLayout();
+        }
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        WindowInsets windowInsets = getRootWindowInsets();
+        Insets bars = windowInsets == null ? Insets.NONE
+                : windowInsets.getInsets(WindowInsets.Type.systemBars());
+        int firstTop = Math.max(dp(24), bars.top + dp(8));
+        int lastTop = Math.max(firstTop, getHeight() - bars.bottom - menu.getHeight() - dp(24));
+        int desiredTop = firstTop + (lastTop - firstTop) * position / (POSITION_COUNT - 1);
+        menu.offsetTopAndBottom(desiredTop - menu.getTop());
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        return handleKey.test(event) || super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) releaseKeys.run();
+    }
+
+    private TextView addRow(int size, int color, boolean bold, int lines, int height) {
+        TextView row = new TextView(getContext());
+        row.setTextColor(color);
+        row.setTextSize(size);
+        row.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        row.setPadding(dp(14), dp(4), dp(14), dp(4));
+        row.setMinHeight(dp(height));
+        row.setMaxLines(lines);
+        row.setEllipsize(TextUtils.TruncateAt.END);
+        if (bold) row.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        menu.addView(row, new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    private static void update(TextView view, CharSequence text) {
+        if (!TextUtils.equals(view.getText(), text)) view.setText(text);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

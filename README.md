@@ -5,19 +5,20 @@ Settings is an Android launcher app for the display-equipped Rokid AI Glasses
 
 ## Set up swipe navigation
 
-1. Open **Settings** from the glasses' app launcher.
-2. Choose **Enable swipe navigation** and turn on **Settings touchpad navigation**
-   in Android Accessibility. Android asks you to confirm access.
-3. Return to the launcher and reopen **Settings**. With navigation enabled,
-   the gear opens Android Settings directly.
+1. Open **Settings** from the glasses' app launcher to go directly to Android Settings.
+2. In **Accessibility**, turn on **Settings touchpad navigation** and confirm
+   access in the Android dialog. This is a one-time setup.
 
-Swipe forward or backward with one finger to move the green highlight by one
-option. Tap to open or activate the highlighted option. Double-tap to go back.
-You can also choose **Open Android Settings** during setup to skip enabling the
-service.
+Swipe forward or backward with one finger to move the green selection by one
+option. Tap to activate the selected option. Double-tap to go back. The panel
+shows the selected option and the adjacent rows so you can read them in one
+place while browsing.
+
+Swipe back from the first option and tap **Display position**. Swipe backward
+to raise the panel or forward to lower it. Tap to save, or double-tap to cancel.
 
 Swipe navigation follows the settings and controls exposed by the firmware. The
-service reads controls in the system Settings window to place the highlight and
+service reads controls in the system Settings window to populate the panel and
 activate your selection. It keeps no history and has no network permission.
 Turn off **Settings touchpad navigation** in Android Accessibility to remove
 the swipe controls.

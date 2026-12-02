@@ -2,11 +2,16 @@
     <string name="app_name">Settings</string>
     <string name="service_name">Settings touchpad navigation</string>
     <string name="service_summary">Move one option per swipe in Android Settings</string>
-    <string name="service_description">Reads the rows in Android Settings to highlight one option per swipe and opens the highlighted option when you tap. Works only in Android Settings and keeps no history.</string>
-    <string name="setup_help">Swipe to move one option, tap to open it, and double-tap to go back.</string>
-    <string name="setup_accessibility">For swipe navigation, enable Settings touchpad navigation in Accessibility.</string>
-    <string name="enable_navigation">Enable swipe navigation</string>
-    <string name="open_settings">Open Android Settings</string>
+    <string name="service_description">Shows a touchpad menu for the real Android Settings. Swipe to move between options and tap to activate the selected one. The menu works only in Android Settings and keeps no history.</string>
+    <string name="setup_accessibility">For one-swipe navigation, turn on Settings touchpad navigation in Accessibility.</string>
     <string name="settings_unavailable">Android Settings is unavailable on this device.</string>
-    <string name="accessibility_unavailable">This firmware does not expose Android Accessibility settings.</string>
+    <string name="android_settings">Android Settings</string>
+    <string name="display_position">Display position</string>
+    <string name="display_position_value">Position %1$d of %2$d</string>
+    <string name="display_position_help">Swipe back to raise · Tap to save</string>
+    <string name="navigation_help">Swipe to move · Tap to select</string>
+    <string name="untitled_control">Unlabeled control</string>
+    <string name="control_enabled">%1$s · On</string>
+    <string name="control_disabled">%1$s · Off</string>
+    <string name="control_unavailable">This option could not be opened</string>
 </resources>

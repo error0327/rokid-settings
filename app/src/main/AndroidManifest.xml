@@ -3,9 +3,6 @@
         <intent>
             <action android:name="android.settings.SETTINGS" />
         </intent>
-        <intent>
-            <action android:name="android.settings.ACCESSIBILITY_SETTINGS" />
-        </intent>
     </queries>
 
     <application
