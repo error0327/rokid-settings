@@ -1,12 +1,15 @@
 package io.github.error0327.rokidsettings;
 
 import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.GestureDescription;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.graphics.Path;
+import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -35,9 +38,11 @@ final class DeveloperOptionsSetup {
     private Stage stage;
     private int taps;
     private int buildWindow;
+    private int generation;
     private int scrolls;
     private int missingWindowChecks;
     private boolean awaitingConfirmation;
+    private String scrolledFrom;
     private long deadline;
 
     DeveloperOptionsSetup(AccessibilityService service, Runnable finished) {
@@ -56,11 +61,13 @@ final class DeveloperOptionsSetup {
         versionLabels.addAll(labels("software_information", "Software information"));
         developerPage = developer;
         stage = Stage.ABOUT;
+        generation++;
         taps = 0;
         buildWindow = -1;
         scrolls = 0;
         missingWindowChecks = 0;
         awaitingConfirmation = false;
+        scrolledFrom = null;
         deadline = SystemClock.uptimeMillis() + 25_000;
         if (!open(origin, about)) {
             cancel();
@@ -75,6 +82,7 @@ final class DeveloperOptionsSetup {
     }
 
     void cancel() {
+        generation++;
         developerPage = null;
         main.removeCallbacks(step);
     }
@@ -88,12 +96,12 @@ final class DeveloperOptionsSetup {
         if (inSettings && NativeSettings.developerOptionsEnabled(service)) {
             Intent target = developerPage;
             cancel();
-            if (!open(service, target)) showManualHelp();
+            if (!open(service, target)) showStatus(R.string.control_unavailable);
             finished.run();
             return;
         }
         if (SystemClock.uptimeMillis() >= deadline) {
-            finishManually(inSettings);
+            finish(inSettings ? R.string.developer_setup_unconfirmed : 0);
             return;
         }
         if (awaitingConfirmation) {
@@ -103,20 +111,22 @@ final class DeveloperOptionsSetup {
         }
         if (!inSettings) {
             if (taps > 0) waitForConfirmation();
-            else if (++missingWindowChecks > 7) finishManually(false);
+            else if (++missingWindowChecks > 7) finish(0);
             else main.postDelayed(step, STEP_MS);
             return;
         }
         missingWindowChecks = 0;
 
         AccessibilityNodeInfo build = findRow(root, buildLabels, "build_number");
-        if (build != null && build.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-            buildWindow = root.getWindowId();
-            if (++taps == BUILD_TAPS) {
-                waitForConfirmation();
-            } else {
-                main.postDelayed(step, STEP_MS);
-            }
+        Rect buildBounds = tapBounds(build, root);
+        if (buildBounds != null) {
+            scrolledFrom = null;
+            int windowId = root.getWindowId();
+            tap(buildBounds, () -> {
+                buildWindow = windowId;
+                if (++taps == BUILD_TAPS) waitForConfirmation();
+                else main.postDelayed(step, STEP_MS);
+            });
             return;
         }
         if (taps > 0 && buildWindow != root.getWindowId()) {
@@ -125,24 +135,33 @@ final class DeveloperOptionsSetup {
         }
         if (stage == Stage.FIND_VERSION) {
             AccessibilityNodeInfo version = findRow(root, versionLabels, "firmware_version");
-            if (version != null && version.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-                stage = Stage.VERSION;
-                scrolls = 0;
-                main.postDelayed(step, 650);
+            Rect versionBounds = tapBounds(version, root);
+            if (versionBounds != null) {
+                tap(versionBounds, () -> {
+                    stage = Stage.VERSION;
+                    scrolls = 0;
+                    scrolledFrom = null;
+                    main.postDelayed(step, 650);
+                });
                 return;
             }
         }
-        int scroll = stage == Stage.FIND_VERSION ? AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-                : AccessibilityNodeInfo.ACTION_SCROLL_FORWARD;
-        if (scrolls < MAX_SCROLLS && scroll(root, scroll)) {
+        AccessibilityNodeInfo list = findScrollList(root);
+        AccessibilityNodeInfo scrollArea = list == null ? root : list;
+        Rect viewport = visibleBounds(scrollArea, root);
+        String anchor = scrollAnchor(scrollArea);
+        boolean atEdge = !anchor.isEmpty() && anchor.equals(scrolledFrom);
+        if (viewport != null && !atEdge && scrolls < MAX_SCROLLS) {
             scrolls++;
-            main.postDelayed(step, 500);
+            scrolledFrom = anchor;
+            swipe(viewport, stage != Stage.FIND_VERSION);
         } else if (stage == Stage.ABOUT) {
             stage = Stage.FIND_VERSION;
             scrolls = 0;
+            scrolledFrom = null;
             main.post(step);
         } else {
-            finishManually(true);
+            finish(R.string.developer_build_number_missing);
         }
     }
 
@@ -153,14 +172,14 @@ final class DeveloperOptionsSetup {
         main.postDelayed(step, STEP_MS);
     }
 
-    private void finishManually(boolean inSettings) {
+    private void finish(int message) {
         cancel();
-        if (inSettings) showManualHelp();
+        if (message != 0) showStatus(message);
         finished.run();
     }
 
-    private void showManualHelp() {
-        Toast.makeText(service, R.string.developer_build_number_help, Toast.LENGTH_LONG).show();
+    private void showStatus(int message) {
+        Toast.makeText(service, message, Toast.LENGTH_LONG).show();
     }
 
     private boolean open(Context context, Intent intent) {
@@ -209,13 +228,90 @@ final class DeveloperOptionsSetup {
         return null;
     }
 
-    private boolean scroll(AccessibilityNodeInfo node, int action) {
-        if (!node.isVisibleToUser()) return false;
+    private AccessibilityNodeInfo findScrollList(AccessibilityNodeInfo node) {
+        if (node == null || !node.isVisibleToUser()) return null;
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo child = findScrollList(node.getChild(i));
+            if (child != null) return child;
+        }
+        return node.isScrollable() ? node : null;
+    }
+
+    private Rect visibleBounds(AccessibilityNodeInfo node, AccessibilityNodeInfo root) {
+        Rect bounds = new Rect();
+        Rect limit = new Rect();
+        node.getBoundsInScreen(bounds);
+        root.getBoundsInScreen(limit);
+        if (!bounds.intersect(limit)) return null;
+        for (AccessibilityNodeInfo parent = node.getParent(); parent != null; parent = parent.getParent()) {
+            if (!parent.isScrollable()) continue;
+            parent.getBoundsInScreen(limit);
+            if (!bounds.intersect(limit)) return null;
+        }
+        return bounds;
+    }
+
+    private Rect tapBounds(AccessibilityNodeInfo node, AccessibilityNodeInfo root) {
+        Rect bounds = node == null ? null : visibleBounds(node, root);
+        if (bounds == null || bounds.height() < 12 * service.getResources().getDisplayMetrics().density) {
+            return null;
+        }
+        return bounds;
+    }
+
+    private String scrollAnchor(AccessibilityNodeInfo list) {
+        StringBuilder anchor = new StringBuilder();
+        if (list != null) appendRowPositions(list, anchor);
+        return anchor.toString();
+    }
+
+    private void appendRowPositions(AccessibilityNodeInfo node, StringBuilder anchor) {
+        if (!node.isVisibleToUser()) return;
+        String id = node.getViewIdResourceName();
+        if (id != null && id.endsWith(":id/title") && node.getText() != null) {
+            Rect bounds = new Rect();
+            node.getBoundsInScreen(bounds);
+            anchor.append(node.getText()).append('@').append(bounds.top).append('\n');
+        }
         for (int i = 0; i < node.getChildCount(); i++) {
             AccessibilityNodeInfo child = node.getChild(i);
-            if (child != null && scroll(child, action)) return true;
+            if (child != null) appendRowPositions(child, anchor);
         }
-        return node.isScrollable() && node.performAction(action);
+    }
+
+    private void tap(Rect bounds, Runnable completed) {
+        Path path = new Path();
+        path.moveTo(bounds.exactCenterX(), bounds.exactCenterY());
+        dispatch(path, 80, completed);
+    }
+
+    private void swipe(Rect viewport, boolean forward) {
+        float upper = viewport.top + viewport.height() * 0.25f;
+        float lower = viewport.top + viewport.height() * 0.77f;
+        Path path = new Path();
+        path.moveTo(viewport.exactCenterX(), forward ? lower : upper);
+        path.lineTo(viewport.exactCenterX(), forward ? upper : lower);
+        dispatch(path, 460, () -> main.postDelayed(step, 450));
+    }
+
+    private void dispatch(Path path, long duration, Runnable completed) {
+        int request = generation;
+        GestureDescription gesture = new GestureDescription.Builder()
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, duration))
+                .build();
+        if (!service.dispatchGesture(gesture, new AccessibilityService.GestureResultCallback() {
+            @Override
+            public void onCompleted(GestureDescription description) {
+                if (isRunning() && request == generation) completed.run();
+            }
+
+            @Override
+            public void onCancelled(GestureDescription description) {
+                if (isRunning() && request == generation) finish(R.string.developer_touch_interrupted);
+            }
+        }, main)) {
+            finish(R.string.developer_touch_unavailable);
+        }
     }
 
     private static String normalize(CharSequence value) {

@@ -2,7 +2,7 @@
     <string name="app_name">Settings</string>
     <string name="service_name">Settings touchpad navigation</string>
     <string name="service_summary">Move one option per swipe in Android Settings</string>
-    <string name="service_description">Reads Android Settings so you can swipe through the actual options and their submenus on your glasses. A tap opens the original Android page or control. The service keeps no history.</string>
+    <string name="service_description">Reads Android Settings so you can swipe through its options and open the original pages. When requested, it scrolls and taps Build number on the Android screen to set up Developer options. The service keeps no history.</string>
     <string name="shortcuts_title">Settings shortcuts</string>
     <string name="mirror_setup_hint">Enable touchpad navigation for all rows</string>
     <string name="all_android_settings">All Android settings</string>
@@ -11,6 +11,10 @@
     <string name="developer_options_hint">Tap to find Wireless debugging</string>
     <string name="developer_menu_summary">Wireless debugging and USB debugging</string>
     <string name="developer_build_number_help">Tap Build number seven times to enable Developer options.</string>
+    <string name="developer_build_number_missing">An actionable Build number row was not found.</string>
+    <string name="developer_setup_unconfirmed">Android has not confirmed that Developer options is on.</string>
+    <string name="developer_touch_unavailable">Android did not allow an on-screen gesture.</string>
+    <string name="developer_touch_interrupted">Developer setup was interrupted.</string>
     <string name="developer_finish_confirmation">Complete Android’s confirmation if prompted.</string>
     <string name="developer_accessibility_help">Turn on Settings touchpad navigation and tap Allow.</string>
     <string name="information_row_help">Information only · Swipe to move</string>
