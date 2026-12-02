@@ -26,4 +26,4 @@ the swipe controls.
 
 Use JDK 17 and Android SDK 35. On Windows, run
 `.\gradlew.bat assembleDebug lintDebug`. The installable APK is at
-`app/build/outputs/apk/debug/app-debug.apk`.
+`app/build/outputs/apk/debug/Settings.apk`.
