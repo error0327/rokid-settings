@@ -294,6 +294,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (selected == null) return;
         if (direction == 0) {
             queuedActions.clear();
+            if (!selected.isClickable()) return;
             if (selected.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
                 handOffToAndroid();
             } else {
@@ -312,13 +313,9 @@ public final class SettingsNavigationService extends AccessibilityService {
             return;
         }
         Row nextRow = next >= 0 && next < rows.size() ? rows.get(next) : null;
-        if (nextRow != null && !mostlyVisible(nextRow)) {
-            AccessibilityNodeInfo container = scrollContainer(nextRow.node());
-            if (startScroll(rows, container, direction, nextRow.label())) return;
-        }
         AccessibilityNodeInfo container = scrollContainer(selected);
         if (container != null && (nextRow == null || !inside(nextRow.node(), container))
-                && startScroll(rows, container, direction, null)) return;
+                && startScroll(rows, container, direction)) return;
         if (nextRow != null) showRows(rows, next);
     }
 
@@ -379,8 +376,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         }, 1500);
     }
 
-    private boolean startScroll(List<Row> rows, AccessibilityNodeInfo container, int direction,
-                                String target) {
+    private boolean startScroll(List<Row> rows, AccessibilityNodeInfo container, int direction) {
         int action = direction > 0 ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
                 : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
         AccessibilityNodeInfo scrolled = container;
@@ -391,7 +387,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         AccessibilityNodeInfo viewport = scrolled;
         List<String> visible = labels(rows.stream().filter(row -> inside(row.node(), viewport))
                 .collect(Collectors.toList()));
-        PageScroll scroll = new PageScroll(direction, viewport, visible, target);
+        PageScroll scroll = new PageScroll(direction, viewport, visible);
         pageScroll = scroll;
         main.postDelayed(() -> finishScroll(scroll), 400);
         return true;
@@ -402,31 +398,15 @@ public final class SettingsNavigationService extends AccessibilityService {
         pageScroll = null;
         AccessibilityNodeInfo root = settingsRoot();
         if (root != null && pageOf(root).equals(visiblePage)) {
-            List<Row> page = rows(root).stream().filter(row -> inside(row.node(), scroll.container()))
+            List<Row> fresh = rows(root).stream()
+                    .filter(row -> inside(row.node(), scroll.container()) && !scroll.visible().contains(row.label()))
                     .collect(Collectors.toList());
-            Row exact = page.stream().filter(row -> row.label().equals(scroll.target()))
-                    .findFirst().orElse(null);
-            if (exact != null) {
-                remember(exact);
-            } else {
-                List<Row> fresh = page.stream().filter(row -> !scroll.visible().contains(row.label()))
-                        .collect(Collectors.toList());
-                if (!fresh.isEmpty()) {
-                    remember(fresh.get(scroll.direction() > 0 ? 0 : fresh.size() - 1));
-                }
+            if (!fresh.isEmpty()) {
+                remember(fresh.get(scroll.direction() > 0 ? 0 : fresh.size() - 1));
             }
         }
         refreshSelection();
         while (pageScroll == null && !queuedActions.isEmpty()) navigate(queuedActions.removeFirst());
-    }
-
-    private boolean mostlyVisible(Row row) {
-        AccessibilityNodeInfo container = scrollContainer(row.node());
-        if (container == null) return true;
-        Rect visible = new Rect();
-        container.getBoundsInScreen(visible);
-        return visible.intersect(row.bounds()) && visible.height() >= row.bounds().height() * 0.7f
-                && visible.height() >= 24 * getResources().getDisplayMetrics().density;
     }
 
     private void goBack() {
@@ -478,7 +458,7 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     private List<Row> rows(AccessibilityNodeInfo root) {
         List<Row> rows = new ArrayList<>();
-        collectRows(root, rows);
+        collectRows(root, rows, false);
         rows.sort(Comparator.comparingInt((Row row) -> row.bounds().top)
                 .thenComparingInt(row -> row.bounds().left));
         return rows;
@@ -488,30 +468,53 @@ public final class SettingsNavigationService extends AccessibilityService {
         return rows.stream().map(Row::label).collect(Collectors.toList());
     }
 
-    private void collectRows(AccessibilityNodeInfo node, List<Row> rows) {
+    private void collectRows(AccessibilityNodeInfo node, List<Row> rows, boolean insideAction) {
         if (!node.isVisibleToUser()) return;
-        if (node.isClickable() && !node.isScrollable()) {
-            Rect bounds = new Rect();
-            node.getBoundsInScreen(bounds);
-            if (!bounds.isEmpty()) {
-                Set<String> content = new LinkedHashSet<>();
-                collectLabels(node, content);
-                List<String> labels = new ArrayList<>(content);
-                String title = labels.isEmpty() ? getString(R.string.untitled_control) : labels.get(0);
-                String key = node.getViewIdResourceName() + ":" + title;
-                String summary = labels.size() > 1 ? String.join(" · ", labels.subList(1, labels.size())) : "";
-                AccessibilityNodeInfo toggle = checkableNode(node);
-                if (toggle != null) {
-                    title = getString(toggle.isChecked() ? R.string.control_enabled
-                            : R.string.control_disabled, title);
-                }
-                rows.add(new Row(node, bounds, key, title, summary));
-            }
+        boolean action = node.isClickable() && !node.isScrollable();
+        if (action) {
+            addRow(node, node, rows);
+        } else if (!insideAction && isInformationTitle(node)) {
+            AccessibilityNodeInfo parent = node.getParent();
+            if (hasSummary(parent)) addRow(node, parent, rows);
         }
         for (int i = 0; i < node.getChildCount(); i++) {
             AccessibilityNodeInfo child = node.getChild(i);
-            if (child != null) collectRows(child, rows);
+            if (child != null) collectRows(child, rows, insideAction || action);
         }
+    }
+
+    private boolean isInformationTitle(AccessibilityNodeInfo node) {
+        String id = node.getViewIdResourceName();
+        return id != null && id.endsWith(":id/title") && !TextUtils.isEmpty(node.getText())
+                && !node.isHeading() && scrollContainer(node) != null;
+    }
+
+    private boolean hasSummary(AccessibilityNodeInfo row) {
+        if (row == null || row.isScrollable()) return false;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            AccessibilityNodeInfo child = row.getChild(i);
+            String id = child == null ? null : child.getViewIdResourceName();
+            if (id != null && id.endsWith(":id/summary")) return true;
+        }
+        return false;
+    }
+
+    private void addRow(AccessibilityNodeInfo node, AccessibilityNodeInfo contentNode, List<Row> rows) {
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        if (bounds.isEmpty()) return;
+        Set<String> content = new LinkedHashSet<>();
+        if (node != contentNode) addLabel(content, node.getText());
+        collectLabels(contentNode, content);
+        List<String> labels = new ArrayList<>(content);
+        String title = labels.isEmpty() ? getString(R.string.untitled_control) : labels.get(0);
+        String key = node.getViewIdResourceName() + ":" + title;
+        String summary = labels.size() > 1 ? String.join(" · ", labels.subList(1, labels.size())) : "";
+        AccessibilityNodeInfo toggle = checkableNode(node);
+        if (toggle != null) {
+            title = getString(toggle.isChecked() ? R.string.control_enabled : R.string.control_disabled, title);
+        }
+        rows.add(new Row(node, bounds, key, title, summary));
     }
 
     private void collectLabels(AccessibilityNodeInfo node, Set<String> labels) {
@@ -617,7 +620,8 @@ public final class SettingsNavigationService extends AccessibilityService {
                 String after = current + 1 == anchor ? (developerOptions == null ? positionTitle : developerTitle)
                         : current + 1 < rows.size() ? rows.get(current + 1).title() : "";
                 Row row = rows.get(current);
-                panel.show(title, before, row.title(), row.summary(), after, hint, savedPosition);
+                String rowHint = row.node().isClickable() ? hint : getString(R.string.information_row_help);
+                panel.show(title, before, row.title(), row.summary(), after, rowHint, savedPosition);
             }
         }
     }
@@ -655,7 +659,6 @@ public final class SettingsNavigationService extends AccessibilityService {
     private record PressedKey(int device, int code) {}
     private record Page(int windowId, String title) {}
     private record Row(AccessibilityNodeInfo node, Rect bounds, String label, String title, String summary) {}
-    private record PageScroll(int direction, AccessibilityNodeInfo container, List<String> visible,
-                              String target) {}
+    private record PageScroll(int direction, AccessibilityNodeInfo container, List<String> visible) {}
 
 }

@@ -12,6 +12,8 @@
     <string name="developer_menu_summary">Wireless debugging and USB debugging</string>
     <string name="developer_build_number_help">Tap Build number seven times to enable Developer options.</string>
     <string name="developer_finish_confirmation">Complete Android’s confirmation if prompted.</string>
+    <string name="developer_accessibility_help">Turn on Settings touchpad navigation, then go back.</string>
+    <string name="information_row_help">Information only · Swipe to move</string>
     <string name="wifi">Wi-Fi</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="display">Display</string>

@@ -27,8 +27,9 @@ double-tap to cancel.
 **Wireless debugging** when exposed by the firmware. With touchpad navigation
 enabled, the shortcut finds and taps **Build number** in Android's **About
 device** screens if setup is needed. Complete Android's confirmation if
-prompted. Without the service, the shortcut opens About device for manual
-setup.
+prompted. The shortcut opens Accessibility first when the service is off.
+Once you turn on **Settings touchpad navigation**, use Back to continue
+Developer options setup.
 The app keeps no navigation history and has no network permission.
 
 ## Build

@@ -36,6 +36,7 @@ public final class SettingsActivity extends Activity {
     private boolean unavailable;
     private boolean showFullMenuOnResume;
     private boolean returningFromAccessibility;
+    private boolean continueDeveloperSetup;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -59,6 +60,7 @@ public final class SettingsActivity extends Activity {
             editingPosition = state.getBoolean("editing_position");
             previewPosition = state.getInt("preview_position");
             returningFromAccessibility = state.getBoolean("returning_from_accessibility");
+            continueDeveloperSetup = state.getBoolean("continue_developer_setup");
         }
         position = NavigationPanel.loadPosition(this);
         panel = new NavigationPanel(this, this::handleKey, swipes::reset);
@@ -75,8 +77,12 @@ public final class SettingsActivity extends Activity {
         SettingsNavigationService.setFullSettingsOpen(false);
         position = NavigationPanel.loadPosition(this);
         boolean openMirror = showFullMenuOnResume || returningFromAccessibility;
+        boolean resumeDeveloper = returningFromAccessibility && continueDeveloperSetup;
         showFullMenuOnResume = false;
         returningFromAccessibility = false;
+        continueDeveloperSetup = false;
+        if (resumeDeveloper && SettingsNavigationService.isConnected()
+                && openPage(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) return;
         if (openMirror && SettingsNavigationService.isConnected() && openPage(Settings.ACTION_SETTINGS)) return;
         showMenu();
     }
@@ -88,6 +94,7 @@ public final class SettingsActivity extends Activity {
         state.putBoolean("editing_position", editingPosition);
         state.putInt("preview_position", previewPosition);
         state.putBoolean("returning_from_accessibility", returningFromAccessibility);
+        state.putBoolean("continue_developer_setup", continueDeveloperSetup);
     }
 
     private boolean handleKey(KeyEvent event) {
@@ -143,26 +150,36 @@ public final class SettingsActivity extends Activity {
     private boolean openPage(String action) {
         boolean needsDeveloperSetup = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS.equals(action)
                 && !NativeSettings.developerOptionsEnabled(this);
+        boolean enabled = SettingsNavigationService.isConnected();
         if (needsDeveloperSetup && SettingsNavigationService.startDeveloperSetup(this)) {
             openingPage = true;
             return true;
         }
-        if (needsDeveloperSetup) action = Settings.ACTION_DEVICE_INFO_SETTINGS;
+        if (needsDeveloperSetup) {
+            action = enabled ? Settings.ACTION_DEVICE_INFO_SETTINGS : Settings.ACTION_ACCESSIBILITY_SETTINGS;
+        }
         Intent intent = NativeSettings.resolve(this, action);
+        if (intent == null && needsDeveloperSetup && !enabled) {
+            action = Settings.ACTION_DEVICE_INFO_SETTINGS;
+            intent = NativeSettings.resolve(this, action);
+        }
         if (intent == null) return false;
-        boolean enabled = SettingsNavigationService.isConnected();
         returningFromAccessibility = !enabled && Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action);
+        continueDeveloperSetup = needsDeveloperSetup && returningFromAccessibility;
         SettingsNavigationService.setFullSettingsOpen(enabled && Settings.ACTION_SETTINGS.equals(action));
         try {
             openingPage = true;
             startActivity(intent);
             if (needsDeveloperSetup) {
-                Toast.makeText(this, R.string.developer_build_number_help, Toast.LENGTH_LONG).show();
+                int hint = continueDeveloperSetup ? R.string.developer_accessibility_help
+                        : R.string.developer_build_number_help;
+                Toast.makeText(this, hint, Toast.LENGTH_LONG).show();
             }
             return true;
         } catch (ActivityNotFoundException | SecurityException unavailablePage) {
             openingPage = false;
             returningFromAccessibility = false;
+            continueDeveloperSetup = false;
             SettingsNavigationService.setFullSettingsOpen(false);
             return false;
         }
