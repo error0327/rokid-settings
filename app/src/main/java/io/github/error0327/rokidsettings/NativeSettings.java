@@ -1,0 +1,22 @@
+package io.github.error0327.rokidsettings;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.provider.Settings;
+
+final class NativeSettings {
+    private NativeSettings() {}
+
+    static Intent resolve(Context context, String action) {
+        Intent intent = new Intent(action);
+        int flags = PackageManager.MATCH_SYSTEM_ONLY;
+        if (!Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action)) {
+            flags |= PackageManager.MATCH_DEFAULT_ONLY;
+        }
+        ResolveInfo info = context.getPackageManager().resolveActivity(intent, flags);
+        if (info == null || !info.activityInfo.exported || !info.activityInfo.enabled) return null;
+        return intent.setClassName(info.activityInfo.packageName, info.activityInfo.name);
+    }
+}

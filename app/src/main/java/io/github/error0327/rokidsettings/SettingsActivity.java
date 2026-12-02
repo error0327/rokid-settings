@@ -3,8 +3,6 @@ package io.github.error0327.rokidsettings;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -34,17 +32,20 @@ public final class SettingsActivity extends Activity {
     private boolean editingPosition;
     private boolean openingPage;
     private boolean unavailable;
+    private boolean showFullMenuOnResume;
+    private boolean returningFromAccessibility;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        showFullMenuOnResume = state == null;
         for (Shortcut shortcut : SHORTCUTS) {
             if (shortcut.action() == null || shortcut.label() == R.string.accessibility
-                    || resolve(shortcut.action()) != null) {
+                    || NativeSettings.resolve(this, shortcut.action()) != null) {
                 available.add(shortcut);
             }
         }
-        int savedLabel = state == null ? R.string.developer_options : state.getInt("selected_label");
+        int savedLabel = state == null ? R.string.accessibility : state.getInt("selected_label");
         selection = Math.min(1, available.size() - 1);
         for (int i = 0; i < available.size(); i++) {
             if (available.get(i).label() == savedLabel) {
@@ -55,6 +56,7 @@ public final class SettingsActivity extends Activity {
         if (state != null) {
             editingPosition = state.getBoolean("editing_position");
             previewPosition = state.getInt("preview_position");
+            returningFromAccessibility = state.getBoolean("returning_from_accessibility");
         }
         position = NavigationPanel.loadPosition(this);
         panel = new NavigationPanel(this, this::handleKey, () -> {});
@@ -70,6 +72,10 @@ public final class SettingsActivity extends Activity {
         openingPage = false;
         SettingsNavigationService.setFullSettingsOpen(false);
         position = NavigationPanel.loadPosition(this);
+        boolean openMirror = showFullMenuOnResume || returningFromAccessibility;
+        showFullMenuOnResume = false;
+        returningFromAccessibility = false;
+        if (openMirror && SettingsNavigationService.isConnected() && openPage(Settings.ACTION_SETTINGS)) return;
         showMenu();
     }
 
@@ -79,6 +85,7 @@ public final class SettingsActivity extends Activity {
         state.putInt("selected_label", available.get(selection).label());
         state.putBoolean("editing_position", editingPosition);
         state.putInt("preview_position", previewPosition);
+        state.putBoolean("returning_from_accessibility", returningFromAccessibility);
     }
 
     private boolean handleKey(KeyEvent event) {
@@ -130,29 +137,21 @@ public final class SettingsActivity extends Activity {
     }
 
     private boolean openPage(String action) {
-        Intent intent = resolve(action);
+        Intent intent = NativeSettings.resolve(this, action);
         if (intent == null) return false;
-        SettingsNavigationService.setFullSettingsOpen(Settings.ACTION_SETTINGS.equals(action));
+        boolean enabled = SettingsNavigationService.isConnected();
+        returningFromAccessibility = !enabled && Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action);
+        SettingsNavigationService.setFullSettingsOpen(enabled && Settings.ACTION_SETTINGS.equals(action));
         try {
             openingPage = true;
             startActivity(intent);
             return true;
         } catch (ActivityNotFoundException | SecurityException unavailablePage) {
             openingPage = false;
+            returningFromAccessibility = false;
             SettingsNavigationService.setFullSettingsOpen(false);
             return false;
         }
-    }
-
-    private Intent resolve(String action) {
-        Intent intent = new Intent(action);
-        int flags = PackageManager.MATCH_SYSTEM_ONLY;
-        if (!Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action)) {
-            flags |= PackageManager.MATCH_DEFAULT_ONLY;
-        }
-        ResolveInfo info = getPackageManager().resolveActivity(intent, flags);
-        if (info == null || !info.activityInfo.exported || !info.activityInfo.enabled) return null;
-        return intent.setClassName(info.activityInfo.packageName, info.activityInfo.name);
     }
 
     private void showMenu() {
@@ -167,6 +166,8 @@ public final class SettingsActivity extends Activity {
         }
         int currentLabel = available.get(selection).label();
         int hint = unavailable ? R.string.control_unavailable
+                : currentLabel == R.string.accessibility && !SettingsNavigationService.isConnected()
+                ? R.string.mirror_setup_hint
                 : currentLabel == R.string.developer_options ? R.string.developer_options_hint
                 : R.string.navigation_help;
         panel.show(getText(R.string.shortcuts_title), labelAt(selection - 1), getString(currentLabel),

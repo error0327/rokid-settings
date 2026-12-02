@@ -5,7 +5,12 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.WindowInsets;
@@ -31,6 +36,8 @@ final class NavigationPanel extends FrameLayout {
     private final TextView help;
     private int position = DEFAULT_POSITION;
     private boolean menuActions;
+    private String selectedTitle;
+    private String selectedSummary;
 
     NavigationPanel(Context context, Predicate<KeyEvent> handleKey, Runnable releaseKeys) {
         super(context);
@@ -50,8 +57,7 @@ final class NavigationPanel extends FrameLayout {
 
         title = addRow(17, GREEN, true, 1, 36);
         previous = addRow(17, MUTED, false, 1, 36);
-        selected = addRow(23, GREEN, true, 2, 58);
-        selected.setHeight(Math.max(dp(64), 2 * selected.getLineHeight() + dp(10)));
+        selected = addRow(23, GREEN, true, 4, 64);
         GradientDrawable outline = new GradientDrawable();
         outline.setColor(0xFF102519);
         outline.setCornerRadius(dp(12));
@@ -86,9 +92,14 @@ final class NavigationPanel extends FrameLayout {
 
     void show(CharSequence heading, String before, String current, String after, String hint,
               int verticalPosition) {
+        show(heading, before, current, "", after, hint, verticalPosition);
+    }
+
+    void show(CharSequence heading, String before, String current, String summary, String after,
+              String hint, int verticalPosition) {
         update(title, heading);
         update(previous, before);
-        update(selected, current);
+        updateSelection(current, summary);
         update(next, after);
         update(help, hint);
         if (menuActions) {
@@ -99,6 +110,23 @@ final class NavigationPanel extends FrameLayout {
             position = verticalPosition;
             requestLayout();
         }
+    }
+
+    private void updateSelection(String current, String summary) {
+        if (TextUtils.equals(selectedTitle, current) && TextUtils.equals(selectedSummary, summary)) return;
+        selectedTitle = current;
+        selectedSummary = summary;
+        if (summary.isEmpty()) {
+            selected.setText(current);
+            return;
+        }
+        SpannableStringBuilder text = new SpannableStringBuilder(current).append('\n');
+        int start = text.length();
+        text.append(summary);
+        text.setSpan(new RelativeSizeSpan(0.66f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new ForegroundColorSpan(MUTED), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new StyleSpan(Typeface.NORMAL), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        selected.setText(text);
     }
 
     @Override

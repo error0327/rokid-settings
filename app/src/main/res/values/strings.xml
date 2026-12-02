@@ -2,12 +2,14 @@
     <string name="app_name">Settings</string>
     <string name="service_name">Settings touchpad navigation</string>
     <string name="service_summary">Move one option per swipe in Android Settings</string>
-    <string name="service_description">Adds optional touchpad navigation to All Android settings when opened from Settings shortcuts. The service keeps no history.</string>
+    <string name="service_description">Reads the Android Settings home menu so you can swipe through the actual options on your glasses. A tap opens the original Android page. The service keeps no history.</string>
     <string name="shortcuts_title">Settings shortcuts</string>
+    <string name="mirror_setup_hint">Enable touchpad navigation for all rows</string>
     <string name="all_android_settings">All Android settings</string>
     <string name="accessibility">Accessibility</string>
     <string name="developer_options">Developer options</string>
     <string name="developer_options_hint">Tap to find Wireless debugging</string>
+    <string name="developer_menu_summary">Wireless debugging and USB debugging</string>
     <string name="wifi">Wi-Fi</string>
     <string name="bluetooth">Bluetooth</string>
     <string name="display">Display</string>
