@@ -32,11 +32,14 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class SettingsNavigationService extends AccessibilityService {
+    private enum DeveloperConsent { NONE, WAITING, STARTED }
+
     private static final int NATIVE_ROW = 0;
     private static final int DISPLAY_POSITION = -1;
     private static final int DEVELOPER_OPTIONS = -2;
     private static boolean fullSettingsOpen;
     private static SettingsNavigationService connectedService;
+    private static DeveloperConsent developerConsent = DeveloperConsent.NONE;
     private static int sessionNumber;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final DeveloperOptionsSetup developerSetup = new DeveloperOptionsSetup(this, this::refreshSelection);
@@ -82,6 +85,16 @@ public final class SettingsNavigationService extends AccessibilityService {
         return connectedService != null && connectedService.beginDeveloperSetup(origin);
     }
 
+    static void requestDeveloperSetupAfterConsent() {
+        developerConsent = DeveloperConsent.WAITING;
+    }
+
+    static boolean clearDeveloperConsentRequest() {
+        boolean started = developerConsent == DeveloperConsent.STARTED;
+        developerConsent = DeveloperConsent.NONE;
+        return started;
+    }
+
     @Override
     protected void onServiceConnected() {
         ResolveInfo settings = getPackageManager().resolveActivity(new Intent(Settings.ACTION_SETTINGS),
@@ -97,7 +110,19 @@ public final class SettingsNavigationService extends AccessibilityService {
             }
         }
         savedPosition = NavigationPanel.loadPosition(this);
+        if (developerConsent == DeveloperConsent.WAITING) {
+            main.postDelayed(() -> continueAfterConsent(6), 350);
+        }
         refreshSelection();
+    }
+
+    private void continueAfterConsent(int retries) {
+        if (connectedService != this || developerConsent != DeveloperConsent.WAITING) return;
+        if (isSettings(getRootInActiveWindow()) && beginDeveloperSetup(this)) {
+            developerConsent = DeveloperConsent.STARTED;
+        } else if (retries > 0) {
+            main.postDelayed(() -> continueAfterConsent(retries - 1), 350);
+        }
     }
 
     @Override

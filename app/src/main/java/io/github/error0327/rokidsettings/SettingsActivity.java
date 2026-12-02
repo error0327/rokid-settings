@@ -78,10 +78,12 @@ public final class SettingsActivity extends Activity {
         position = NavigationPanel.loadPosition(this);
         boolean openMirror = showFullMenuOnResume || returningFromAccessibility;
         boolean resumeDeveloper = returningFromAccessibility && continueDeveloperSetup;
+        boolean developerStarted = resumeDeveloper
+                && SettingsNavigationService.clearDeveloperConsentRequest();
         showFullMenuOnResume = false;
         returningFromAccessibility = false;
         continueDeveloperSetup = false;
-        if (resumeDeveloper && SettingsNavigationService.isConnected()
+        if (resumeDeveloper && !developerStarted && SettingsNavigationService.isConnected()
                 && openPage(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) return;
         if (openMirror && SettingsNavigationService.isConnected() && openPage(Settings.ACTION_SETTINGS)) return;
         showMenu();
@@ -169,6 +171,7 @@ public final class SettingsActivity extends Activity {
         SettingsNavigationService.setFullSettingsOpen(enabled && Settings.ACTION_SETTINGS.equals(action));
         try {
             openingPage = true;
+            if (continueDeveloperSetup) SettingsNavigationService.requestDeveloperSetupAfterConsent();
             startActivity(intent);
             if (needsDeveloperSetup) {
                 int hint = continueDeveloperSetup ? R.string.developer_accessibility_help
@@ -177,6 +180,7 @@ public final class SettingsActivity extends Activity {
             }
             return true;
         } catch (ActivityNotFoundException | SecurityException unavailablePage) {
+            if (continueDeveloperSetup) SettingsNavigationService.clearDeveloperConsentRequest();
             openingPage = false;
             returningFromAccessibility = false;
             continueDeveloperSetup = false;

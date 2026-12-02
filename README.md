@@ -28,8 +28,8 @@ double-tap to cancel.
 enabled, the shortcut finds and taps **Build number** in Android's **About
 device** screens if setup is needed. Complete Android's confirmation if
 prompted. The shortcut opens Accessibility first when the service is off.
-Once you turn on **Settings touchpad navigation**, use Back to continue
-Developer options setup.
+Turn on **Settings touchpad navigation** and choose **Allow**. Setup continues
+automatically after Android approves access.
 The app keeps no navigation history and has no network permission.
 
 ## Build
