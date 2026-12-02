@@ -39,7 +39,8 @@ public final class SettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         for (Shortcut shortcut : SHORTCUTS) {
-            if (shortcut.action() == null || resolve(shortcut.action()) != null) {
+            if (shortcut.action() == null || shortcut.label() == R.string.accessibility
+                    || resolve(shortcut.action()) != null) {
                 available.add(shortcut);
             }
         }
@@ -145,8 +146,11 @@ public final class SettingsActivity extends Activity {
 
     private Intent resolve(String action) {
         Intent intent = new Intent(action);
-        ResolveInfo info = getPackageManager().resolveActivity(intent,
-                PackageManager.MATCH_SYSTEM_ONLY | PackageManager.MATCH_DEFAULT_ONLY);
+        int flags = PackageManager.MATCH_SYSTEM_ONLY;
+        if (!Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action)) {
+            flags |= PackageManager.MATCH_DEFAULT_ONLY;
+        }
+        ResolveInfo info = getPackageManager().resolveActivity(intent, flags);
         if (info == null || !info.activityInfo.exported || !info.activityInfo.enabled) return null;
         return intent.setClassName(info.activityInfo.packageName, info.activityInfo.name);
     }

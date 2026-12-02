@@ -11,8 +11,9 @@ The shortcuts menu works without Accessibility access.
 
 **Developer options** is selected when available. Tap it to go to the Android
 page that contains **Wireless debugging**. If Developer options is disabled,
-open **About device** and tap **Build number** seven times. The menu only shows
-shortcuts that resolve to a system activity on the current firmware.
+open **About device** and tap **Build number** seven times. **Accessibility**
+is always shown and opens the native Android Accessibility page when available.
+Other Android shortcuts appear when the current firmware provides their pages.
 
 Swipe backward to **Display position** and tap. Swipe backward to raise the
 menu or forward to lower it. Tap to save, or double-tap to cancel.
