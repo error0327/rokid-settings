@@ -15,7 +15,9 @@ Swipe forward or backward with one finger to move the green selection by one
 option. The options and their order come from the native Settings home page
 on the current firmware, including Search and the summaries below each
 option. Tap an option to open its original Android page. Use Back from that
-page to return to the list.
+page to return to the previous list. Android Settings submenus use the same
+green view and saved vertical position. Text entry and system dialogs use
+Android's own controls.
 
 Swipe backward toward the start of the list and tap **Display position**.
 Swipe backward to raise the menu or forward to lower it. Tap to save, or

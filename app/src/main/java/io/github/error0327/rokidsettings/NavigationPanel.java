@@ -22,6 +22,7 @@ import java.util.function.Predicate;
 final class NavigationPanel extends FrameLayout {
     static final int POSITION_COUNT = 7;
     static final int DEFAULT_POSITION = 2;
+    private static final int STANDARD_MENU_HEIGHT_DP = 204;
     private static final String DISPLAY_POSITION = "display_position";
     private static final int GREEN = 0xFF76F4A2;
     private static final int MUTED = 0xFFAAC7B5;
@@ -136,8 +137,11 @@ final class NavigationPanel extends FrameLayout {
         Insets bars = windowInsets == null ? Insets.NONE
                 : windowInsets.getInsets(WindowInsets.Type.systemBars());
         int firstTop = Math.max(dp(24), bars.top + dp(8));
-        int lastTop = Math.max(firstTop, getHeight() - bars.bottom - menu.getHeight() - dp(24));
-        int desiredTop = firstTop + (lastTop - firstTop) * position / (POSITION_COUNT - 1);
+        int availableBottom = getHeight() - bars.bottom - dp(24);
+        int standardRange = Math.max(0, availableBottom - dp(STANDARD_MENU_HEIGHT_DP) - firstTop);
+        int lastTop = Math.max(firstTop, availableBottom - menu.getHeight());
+        int desiredTop = Math.min(lastTop,
+                firstTop + standardRange * position / (POSITION_COUNT - 1));
         menu.offsetTopAndBottom(desiredTop - menu.getTop());
     }
 

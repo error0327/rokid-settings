@@ -10,8 +10,8 @@ android {
         applicationId 'io.github.error0327.rokidsettings'
         minSdk 31
         targetSdk 34
-        versionCode 5
-        versionName '0.4.0'
+        versionCode 6
+        versionName '0.4.1'
     }
 
     compileOptions {
@@ -24,4 +24,8 @@ android {
             outputFileName = 'Settings.apk'
         }
     }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -22,9 +22,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,6 +38,8 @@ public final class SettingsNavigationService extends AccessibilityService {
     private static boolean connected;
     private static int sessionNumber;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final SwipeGate swipes = new SwipeGate();
+    private final Map<Page, String> pageSelections = new HashMap<>();
     private final Set<String> homeActivities = new HashSet<>();
     private final Set<PressedKey> handledKeys = new HashSet<>();
     private final ArrayDeque<Integer> queuedActions = new ArrayDeque<>();
@@ -51,8 +55,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     private String selectedLabel;
     private String positionAnchor;
     private CharSequence screenTitle;
-    private CharSequence homeTitle;
-    private int window = -1;
+    private Page visiblePage;
     private int homeWindow = -1;
     private int observedSession = -1;
     private PageScroll pageScroll;
@@ -106,7 +109,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         PressedKey key = new PressedKey(event.getDeviceId(), code);
         if (event.getAction() == KeyEvent.ACTION_UP) {
             if (!handledKeys.remove(key)) return false;
-            if (!event.isCanceled()) {
+            if (!event.isCanceled() && (direction == 0 || swipes.accept(direction, 0, event.getEventTime()))) {
                 main.post(back ? this::goBack : () -> navigate(direction));
             }
             return true;
@@ -171,30 +174,37 @@ public final class SettingsNavigationService extends AccessibilityService {
                 return null;
             }
             if (candidate.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
-            return homeRoot(candidate.getRoot(), candidate.getTitle());
+            Rect bounds = new Rect();
+            candidate.getBoundsInScreen(bounds);
+            return usableRoot(candidate.getRoot(), candidate.getTitle(), bounds);
         }
-        return homeRoot(getRootInActiveWindow(), null);
+        AccessibilityNodeInfo active = getRootInActiveWindow();
+        if (active == null) return null;
+        Rect bounds = new Rect();
+        active.getBoundsInScreen(bounds);
+        return usableRoot(active, null, bounds);
     }
 
     private void syncSession() {
         if (observedSession == sessionNumber) return;
         observedSession = sessionNumber;
         homeWindow = -1;
-        homeTitle = null;
-        window = -1;
+        visiblePage = null;
+        pageSelections.clear();
+        swipes.reset();
         launchingNativeItem = false;
         main.removeCallbacks(resumeAfterClick);
         resetPage();
     }
 
-    private AccessibilityNodeInfo homeRoot(AccessibilityNodeInfo root, CharSequence title) {
+    private AccessibilityNodeInfo usableRoot(AccessibilityNodeInfo root, CharSequence title, Rect bounds) {
         if (!isSettings(root)) return null;
-        if (homeWindow < 0) homeWindow = root.getWindowId();
-        if (root.getWindowId() != homeWindow) return null;
-        if (homeTitle == null && !TextUtils.isEmpty(title)) homeTitle = title.toString();
-        if (homeTitle != null && !TextUtils.isEmpty(title) && !TextUtils.equals(homeTitle, title)) {
+        // Platform dialogs keep their own buttons, prompts, and focus.
+        var display = getResources().getDisplayMetrics();
+        if (bounds.width() < display.widthPixels * 0.9f || bounds.height() < display.heightPixels * 0.7f) {
             return null;
         }
+        if (homeWindow < 0) homeWindow = root.getWindowId();
         screenTitle = title;
         return root;
     }
@@ -213,8 +223,17 @@ public final class SettingsNavigationService extends AccessibilityService {
             hidePanel();
             return;
         }
-        if (window != root.getWindowId()) {
-            window = root.getWindowId();
+        Page page = pageOf(root);
+        if (!page.equals(visiblePage)) {
+            visiblePage = page;
+            selected = null;
+            selectedLabel = pageSelections.get(page);
+            shortcut = NATIVE_ROW;
+            editingPosition = false;
+            failedClick = false;
+            pageScroll = null;
+            queuedActions.clear();
+            swipes.reset();
             savedPosition = NavigationPanel.loadPosition(this);
         }
         AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
@@ -224,7 +243,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         }
         if (pageScroll != null) return;
         List<Row> rows = rows(root);
-        if (positionAnchor == null && !rows.isEmpty()) {
+        if (page.windowId() == homeWindow && positionAnchor == null && !rows.isEmpty()) {
             int firstCategory = initialIndex(root, rows);
             positionAnchor = rows.subList(0, firstCategory).stream()
                     .filter(row -> isSearch(row.node())).findFirst().orElse(rows.get(firstCategory)).label();
@@ -232,6 +251,14 @@ public final class SettingsNavigationService extends AccessibilityService {
         int current = indexOf(rows);
         if (current < 0 && !rows.isEmpty()) current = initialIndex(root, rows);
         showRows(rows, current);
+    }
+
+    private Page pageOf(AccessibilityNodeInfo root) {
+        String title = TextUtils.isEmpty(screenTitle) ? "" : screenTitle.toString();
+        if (title.isEmpty() && visiblePage != null && visiblePage.windowId() == root.getWindowId()) {
+            title = visiblePage.title();
+        }
+        return new Page(root.getWindowId(), title);
     }
 
     private void navigate(int direction) {
@@ -358,7 +385,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (pageScroll != scroll) return;
         pageScroll = null;
         AccessibilityNodeInfo root = settingsRoot();
-        if (root != null && root.getWindowId() == window) {
+        if (root != null && pageOf(root).equals(visiblePage)) {
             List<Row> page = rows(root).stream().filter(row -> inside(row.node(), scroll.container()))
                     .collect(Collectors.toList());
             Row exact = page.stream().filter(row -> row.label().equals(scroll.target()))
@@ -421,6 +448,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     }
 
     private int positionIndex(List<Row> rows) {
+        if (visiblePage == null || visiblePage.windowId() != homeWindow) return -1;
         for (int i = 0; i < rows.size(); i++) {
             if (rows.get(i).label().equals(positionAnchor)) return i;
         }
@@ -525,6 +553,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     private void remember(Row row) {
         selected = row.node();
         selectedLabel = row.label();
+        if (visiblePage != null) pageSelections.put(visiblePage, selectedLabel);
     }
 
     private void showRows(List<Row> rows, int current) {
@@ -589,7 +618,9 @@ public final class SettingsNavigationService extends AccessibilityService {
         resetPage();
         leaving = false;
         launchingNativeItem = false;
-        window = -1;
+        visiblePage = null;
+        pageSelections.clear();
+        swipes.reset();
         hidePanel();
     }
 
@@ -605,6 +636,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     }
 
     private record PressedKey(int device, int code) {}
+    private record Page(int windowId, String title) {}
     private record Row(AccessibilityNodeInfo node, Rect bounds, String label, String title, String summary) {}
     private record PageScroll(int direction, AccessibilityNodeInfo container, List<String> visible,
                               String target) {}

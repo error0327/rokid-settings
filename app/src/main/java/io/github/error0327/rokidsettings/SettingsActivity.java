@@ -25,6 +25,7 @@ public final class SettingsActivity extends Activity {
             new Shortcut(R.string.all_android_settings, Settings.ACTION_SETTINGS));
 
     private final List<Shortcut> available = new ArrayList<>();
+    private final SwipeGate swipes = new SwipeGate();
     private NavigationPanel panel;
     private int selection;
     private int position;
@@ -59,7 +60,7 @@ public final class SettingsActivity extends Activity {
             returningFromAccessibility = state.getBoolean("returning_from_accessibility");
         }
         position = NavigationPanel.loadPosition(this);
-        panel = new NavigationPanel(this, this::handleKey, () -> {});
+        panel = new NavigationPanel(this, this::handleKey, swipes::reset);
         panel.setMenuActions(() -> step(-1), this::activate, () -> step(1));
         setContentView(panel);
         panel.requestFocus();
@@ -100,9 +101,11 @@ public final class SettingsActivity extends Activity {
             }
             return true;
         }
-        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-            if (confirm) activate();
-            else step(direction);
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            if (confirm && event.getRepeatCount() == 0) activate();
+            if (direction != 0 && swipes.accept(direction, event.getRepeatCount(), event.getEventTime())) {
+                step(direction);
+            }
         }
         return true;
     }
