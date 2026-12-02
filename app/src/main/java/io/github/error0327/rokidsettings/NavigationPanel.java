@@ -17,6 +17,7 @@ import java.util.function.Predicate;
 final class NavigationPanel extends FrameLayout {
     static final int POSITION_COUNT = 7;
     static final int DEFAULT_POSITION = 2;
+    private static final String DISPLAY_POSITION = "display_position";
     private static final int GREEN = 0xFF76F4A2;
     private static final int MUTED = 0xFFAAC7B5;
 
@@ -29,6 +30,7 @@ final class NavigationPanel extends FrameLayout {
     private final TextView next;
     private final TextView help;
     private int position = DEFAULT_POSITION;
+    private boolean menuActions;
 
     NavigationPanel(Context context, Predicate<KeyEvent> handleKey, Runnable releaseKeys) {
         super(context);
@@ -59,6 +61,29 @@ final class NavigationPanel extends FrameLayout {
         help = addRow(14, MUTED, false, 1, 32);
     }
 
+    static int clampPosition(int position) {
+        return Math.max(0, Math.min(POSITION_COUNT - 1, position));
+    }
+
+    static int loadPosition(Context context) {
+        return clampPosition(context.getSharedPreferences("navigation", Context.MODE_PRIVATE)
+                .getInt(DISPLAY_POSITION, DEFAULT_POSITION));
+    }
+
+    static void savePosition(Context context, int position) {
+        context.getSharedPreferences("navigation", Context.MODE_PRIVATE).edit()
+                .putInt(DISPLAY_POSITION, clampPosition(position)).apply();
+    }
+
+    void setMenuActions(Runnable previousAction, Runnable selectedAction, Runnable nextAction) {
+        menuActions = true;
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        title.setAccessibilityHeading(true);
+        previous.setOnClickListener(view -> previousAction.run());
+        selected.setOnClickListener(view -> selectedAction.run());
+        next.setOnClickListener(view -> nextAction.run());
+    }
+
     void show(CharSequence heading, String before, String current, String after, String hint,
               int verticalPosition) {
         update(title, heading);
@@ -66,6 +91,10 @@ final class NavigationPanel extends FrameLayout {
         update(selected, current);
         update(next, after);
         update(help, hint);
+        if (menuActions) {
+            previous.setEnabled(!before.isEmpty());
+            next.setEnabled(!after.isEmpty());
+        }
         if (position != verticalPosition) {
             position = verticalPosition;
             requestLayout();

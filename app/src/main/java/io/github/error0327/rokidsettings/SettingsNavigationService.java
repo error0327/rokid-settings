@@ -3,7 +3,6 @@ package io.github.error0327.rokidsettings;
 import android.accessibilityservice.AccessibilityService;
 import android.app.KeyguardManager;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.PixelFormat;
@@ -27,7 +26,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class SettingsNavigationService extends AccessibilityService {
-    private static final String DISPLAY_POSITION = "display_position";
+    private static boolean fullSettingsOpen;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<PressedKey> handledKeys = new HashSet<>();
     private final ArrayDeque<Integer> queuedActions = new ArrayDeque<>();
@@ -47,13 +46,16 @@ public final class SettingsNavigationService extends AccessibilityService {
     private int previewPosition;
     private boolean failedClick;
 
+    static void setFullSettingsOpen(boolean open) {
+        fullSettingsOpen = open;
+    }
+
     @Override
     protected void onServiceConnected() {
         ResolveInfo settings = getPackageManager().resolveActivity(new Intent(Settings.ACTION_SETTINGS),
                 PackageManager.MATCH_SYSTEM_ONLY);
         settingsPackage = settings == null ? null : settings.activityInfo.packageName;
-        savedPosition = Math.max(0, Math.min(NavigationPanel.POSITION_COUNT - 1,
-                preferences().getInt(DISPLAY_POSITION, NavigationPanel.DEFAULT_POSITION)));
+        savedPosition = NavigationPanel.loadPosition(this);
         refreshSelection();
     }
 
@@ -109,7 +111,8 @@ public final class SettingsNavigationService extends AccessibilityService {
     }
 
     private AccessibilityNodeInfo settingsRoot() {
-        if (settingsPackage == null || getSystemService(KeyguardManager.class).isKeyguardLocked()) {
+        if (!fullSettingsOpen || settingsPackage == null
+                || getSystemService(KeyguardManager.class).isKeyguardLocked()) {
             return null;
         }
         // A focusable accessibility overlay can take key events that bypass Android's key filter.
@@ -147,6 +150,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (window != root.getWindowId()) {
             window = root.getWindowId();
             resetPage();
+            savedPosition = NavigationPanel.loadPosition(this);
         }
         AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
         if (focused != null && focused.isEditable()) {
@@ -175,11 +179,10 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (editingPosition) {
             if (direction == 0) {
                 savedPosition = previewPosition;
-                preferences().edit().putInt(DISPLAY_POSITION, savedPosition).apply();
+                NavigationPanel.savePosition(this, savedPosition);
                 editingPosition = false;
             } else {
-                previewPosition = Math.max(0, Math.min(NavigationPanel.POSITION_COUNT - 1,
-                        previewPosition + direction));
+                previewPosition = NavigationPanel.clampPosition(previewPosition + direction);
             }
             showRows(rows, indexOf(rows));
             return;
@@ -296,10 +299,6 @@ public final class SettingsNavigationService extends AccessibilityService {
                 refreshSelection();
             }, 200);
         }, 100);
-    }
-
-    private SharedPreferences preferences() {
-        return getSharedPreferences("navigation", MODE_PRIVATE);
     }
 
     private int initialIndex(AccessibilityNodeInfo root, List<Row> rows) {

@@ -1,27 +1,26 @@
 # Settings for Rokid AI Glasses
 
 Settings is an Android launcher app for the display-equipped Rokid AI Glasses
-(RV101). The green gear opens the glasses' Android system Settings.
+(RV101). The green gear opens **Settings shortcuts**.
 
-## Set up swipe navigation
-
-1. Open **Settings** from the glasses' app launcher to go directly to Android Settings.
-2. In **Accessibility**, turn on **Settings touchpad navigation** and confirm
-   access in the Android dialog. This is a one-time setup.
+## Use Settings shortcuts
 
 Swipe forward or backward with one finger to move the green selection by one
-option. Tap to activate the selected option. Double-tap to go back. The panel
-shows the selected option and the adjacent rows so you can read them in one
-place while browsing.
+row. Tap to open the selected Android Settings page. Double-tap to go back.
+The shortcuts menu works without Accessibility access.
 
-Swipe back from the first option and tap **Display position**. Swipe backward
-to raise the panel or forward to lower it. Tap to save, or double-tap to cancel.
+**Developer options** is selected when available. Tap it to go to the Android
+page that contains **Wireless debugging**. If Developer options is disabled,
+open **About device** and tap **Build number** seven times. The menu only shows
+shortcuts that resolve to a system activity on the current firmware.
 
-Swipe navigation follows the settings and controls exposed by the firmware. The
-service reads controls in the system Settings window to populate the panel and
-activate your selection. It keeps no history and has no network permission.
-Turn off **Settings touchpad navigation** in Android Accessibility to remove
-the swipe controls.
+Swipe backward to **Display position** and tap. Swipe backward to raise the
+menu or forward to lower it. Tap to save, or double-tap to cancel.
+
+Specific shortcuts open the native pages. **All Android settings** opens the
+system home page, with an optional swipe panel if **Settings touchpad
+navigation** is turned on in Android Accessibility. The service keeps no
+history and has no network permission.
 
 ## Build
 
