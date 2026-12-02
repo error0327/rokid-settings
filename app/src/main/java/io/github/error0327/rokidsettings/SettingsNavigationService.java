@@ -3,6 +3,7 @@ package io.github.error0327.rokidsettings;
 import android.accessibilityservice.AccessibilityService;
 import android.app.KeyguardManager;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -35,9 +36,10 @@ public final class SettingsNavigationService extends AccessibilityService {
     private static final int DISPLAY_POSITION = -1;
     private static final int DEVELOPER_OPTIONS = -2;
     private static boolean fullSettingsOpen;
-    private static boolean connected;
+    private static SettingsNavigationService connectedService;
     private static int sessionNumber;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final DeveloperOptionsSetup developerSetup = new DeveloperOptionsSetup(this, this::refreshSelection);
     private final SwipeGate swipes = new SwipeGate();
     private final Map<Page, String> pageSelections = new HashMap<>();
     private final Set<String> homeActivities = new HashSet<>();
@@ -73,7 +75,11 @@ public final class SettingsNavigationService extends AccessibilityService {
     }
 
     static boolean isConnected() {
-        return connected;
+        return connectedService != null;
+    }
+
+    static boolean startDeveloperSetup(Context origin) {
+        return connectedService != null && connectedService.beginDeveloperSetup(origin);
     }
 
     @Override
@@ -81,7 +87,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         ResolveInfo settings = getPackageManager().resolveActivity(new Intent(Settings.ACTION_SETTINGS),
                 PackageManager.MATCH_SYSTEM_ONLY | PackageManager.MATCH_DEFAULT_ONLY);
         settingsPackage = settings == null ? null : settings.activityInfo.packageName;
-        connected = settingsPackage != null;
+        connectedService = settingsPackage == null ? null : this;
         developerOptions = NativeSettings.resolve(this, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
         homeActivities.clear();
         if (settings != null) {
@@ -148,14 +154,14 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
-        connected = false;
+        if (connectedService == this) connectedService = null;
         clear();
         super.onDestroy();
     }
 
     @Override
     public boolean onUnbind(Intent intent) {
-        connected = false;
+        if (connectedService == this) connectedService = null;
         clear();
         return super.onUnbind(intent);
     }
@@ -215,7 +221,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     }
 
     private void refreshSelection() {
-        if (leaving || launchingNativeItem) return;
+        if (leaving || launchingNativeItem || developerSetup.isRunning()) return;
         AccessibilityNodeInfo root = settingsRoot();
         if (root == null) {
             pageScroll = null;
@@ -328,6 +334,10 @@ public final class SettingsNavigationService extends AccessibilityService {
                 previewPosition = savedPosition;
                 editingPosition = true;
             } else {
+                if (!NativeSettings.developerOptionsEnabled(this)) {
+                    if (!beginDeveloperSetup(this)) showUnavailable();
+                    return;
+                }
                 try {
                     startActivity(new Intent(developerOptions).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     handOffToAndroid();
@@ -346,6 +356,12 @@ public final class SettingsNavigationService extends AccessibilityService {
             if (direction < 0) anchor--;
         }
         showRows(rows, anchor);
+    }
+
+    private boolean beginDeveloperSetup(Context origin) {
+        if (!developerSetup.start(origin)) return false;
+        hidePanel();
+        return true;
     }
 
     private void handOffToAndroid() {
@@ -613,6 +629,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     }
 
     private void clear() {
+        developerSetup.cancel();
         main.removeCallbacksAndMessages(null);
         handledKeys.clear();
         resetPage();

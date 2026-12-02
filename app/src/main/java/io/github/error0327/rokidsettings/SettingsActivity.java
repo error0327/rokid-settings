@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.KeyEvent;
+import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -140,6 +141,13 @@ public final class SettingsActivity extends Activity {
     }
 
     private boolean openPage(String action) {
+        boolean needsDeveloperSetup = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS.equals(action)
+                && !NativeSettings.developerOptionsEnabled(this);
+        if (needsDeveloperSetup && SettingsNavigationService.startDeveloperSetup(this)) {
+            openingPage = true;
+            return true;
+        }
+        if (needsDeveloperSetup) action = Settings.ACTION_DEVICE_INFO_SETTINGS;
         Intent intent = NativeSettings.resolve(this, action);
         if (intent == null) return false;
         boolean enabled = SettingsNavigationService.isConnected();
@@ -148,6 +156,9 @@ public final class SettingsActivity extends Activity {
         try {
             openingPage = true;
             startActivity(intent);
+            if (needsDeveloperSetup) {
+                Toast.makeText(this, R.string.developer_build_number_help, Toast.LENGTH_LONG).show();
+            }
             return true;
         } catch (ActivityNotFoundException | SecurityException unavailablePage) {
             openingPage = false;

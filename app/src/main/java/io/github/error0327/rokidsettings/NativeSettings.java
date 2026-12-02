@@ -9,6 +9,11 @@ import android.provider.Settings;
 final class NativeSettings {
     private NativeSettings() {}
 
+    static boolean developerOptionsEnabled(Context context) {
+        return Settings.Global.getInt(context.getContentResolver(),
+                Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0;
+    }
+
     static Intent resolve(Context context, String action) {
         Intent intent = new Intent(action);
         int flags = PackageManager.MATCH_SYSTEM_ONLY;

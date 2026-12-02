@@ -24,8 +24,11 @@ Swipe backward to raise the menu or forward to lower it. Tap to save, or
 double-tap to cancel.
 
 **Developer options** is also near the start of the list. Open it for
-**Wireless debugging** when exposed by the firmware. If needed, open **About
-device** and tap **Build number** seven times to enable Developer options.
+**Wireless debugging** when exposed by the firmware. With touchpad navigation
+enabled, the shortcut finds and taps **Build number** in Android's **About
+device** screens if setup is needed. Complete Android's confirmation if
+prompted. Without the service, the shortcut opens About device for manual
+setup.
 The app keeps no navigation history and has no network permission.
 
 ## Build
