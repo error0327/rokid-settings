@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Settings</string>
+    <string name="service_name">Settings touchpad navigation</string>
+    <string name="service_summary">Move one option per swipe in Android Settings</string>
+    <string name="service_description">Reads the rows in Android Settings to highlight one option per swipe and opens the highlighted option when you tap. Works only in Android Settings and keeps no history.</string>
+    <string name="setup_help">Swipe to move one option, tap to open it, and double-tap to go back.</string>
+    <string name="setup_accessibility">For swipe navigation, enable Settings touchpad navigation in Accessibility.</string>
+    <string name="enable_navigation">Enable swipe navigation</string>
+    <string name="open_settings">Open Android Settings</string>
+    <string name="settings_unavailable">Android Settings is unavailable on this device.</string>
+    <string name="accessibility_unavailable">This firmware does not expose Android Accessibility settings.</string>
+</resources>
