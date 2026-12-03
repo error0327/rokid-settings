@@ -1,13 +1,37 @@
 package io.github.error0327.rokidsettings;
 
 import android.content.Context;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.os.Bundle;
 import android.provider.Settings;
 
 final class NativeSettings {
     private NativeSettings() {}
+
+    static Intent shortcut(Context context, String target, String preferenceKey) {
+        if (target.isEmpty()) return null;
+        Intent intent;
+        if (target.startsWith("com.android.settings/")) {
+            intent = new Intent().setComponent(ComponentName.unflattenFromString(target));
+            ResolveInfo info = context.getPackageManager().resolveActivity(intent, 0);
+            if (info == null || !info.activityInfo.exported || (info.activityInfo.permission != null
+                    && context.checkSelfPermission(info.activityInfo.permission) != PackageManager.PERMISSION_GRANTED))
+                return null;
+        } else {
+            intent = resolve(context, target);
+            if (intent == null) return null;
+        }
+        if (!preferenceKey.isEmpty()) {
+            Bundle args = new Bundle();
+            args.putString(":settings:fragment_args_key", preferenceKey);
+            intent.putExtra(":settings:show_fragment_args", args);
+            intent.putExtra(":settings:fragment_args_key", preferenceKey);
+        }
+        return intent;
+    }
 
     static boolean developerOptionsEnabled(Context context) {
         return Settings.Global.getInt(context.getContentResolver(),

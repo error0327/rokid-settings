@@ -1,37 +1,17 @@
 # Settings for Rokid AI Glasses
 
-Settings is an Android launcher app for the display-equipped Rokid AI Glasses
-(RV101). It presents the actual top-level Android Settings options on the
-glasses with a touchpad-friendly selection panel.
+Open the gear to start at **Network & internet**. Swipe once to select the next or previous row, tap to open it, and use Back to return to the same selection. Swipe back from the first category to reach **Search settings**. The last row, **All Android settings**, opens the original Android homepage.
 
-## Browse Settings
+The home screen follows the 17 categories observed on the Rokid glasses. The app loads category icons from the installed system Settings package and uses local alternatives when the firmware has different artwork. Battery percentage, available storage, location status, and device name come from the device.
 
-Open the gear and select **Enable touchpad navigation** in Settings setup.
-Turn on **Settings touchpad navigation**, confirm Android's prompt, and go
-back. The app then opens the compact menu directly.
+The app owns the main menu and one level of shortcuts. For example, **Connected devices → Connection preferences** and **System → Developer options** open the native Android pages. Apps, Battery, Storage, Wallpaper, Passwords & accounts, and About phone open directly in Android. A control embedded in a larger Android page opens that page and requests a highlight on the control. When the firmware exposes no direct destination, the app offers the containing menu or the Android homepage.
 
-Categories, order, option names, and subtitles come from the live Android
-Settings screen. The compact view adds green category icons and shows the
-selected option and its neighbors. Swipe to move, tap to open the native row,
-and double-tap to go back. Android handles text entry and system dialogs.
-**All Android settings**, the final item, opens the standard Android screen.
+[Main menu on the glasses](docs/screenshots/settings-home.png) · [Connected devices submenu](docs/screenshots/settings-connected.png)
 
-Swipe backward toward the start of the list and tap **Display position**.
-Swipe backward to raise the menu or forward to lower it. Tap to save, or
-double-tap to cancel.
+### Display position and optional tools
 
-Developer options lives in Android's **System** menu when enabled. Settings
-setup also offers a shortcut to the Developer options screen. If Developer
-options is off, choose **Enable Developer options** in Settings setup. With touchpad navigation
-enabled, setup scrolls through **About device** and taps the visible **Build
-number** row. Complete Android's confirmation if prompted. Setup opens
-Accessibility first when the service is off.
-Turn on **Settings touchpad navigation** and choose **Allow**. Setup continues
-automatically after Android approves access.
-The app keeps no navigation history and has no network permission.
+Tap the Settings heading or hold the selected row to open **Settings setup**. Under **Display position**, swipe to raise or lower the panel, then tap to save. Setup also contains the optional Accessibility-based browser and guided Developer options setup. The main menu and its shortcuts work with Accessibility off.
 
-## Build
+### Build
 
-Use JDK 17 and Android SDK 35. On Windows, run
-`.\gradlew.bat assembleDebug lintDebug`. The installable APK is at
-`app/build/outputs/apk/debug/Settings.apk`.
+Use JDK 17 and Android SDK 35. On Windows, run `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug`. The installable file is `app/build/outputs/apk/debug/Settings.apk`.

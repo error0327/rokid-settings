@@ -1,223 +1,212 @@
 package io.github.error0327.rokidsettings;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.KeyEvent;
-import android.widget.Toast;
-import io.github.error0327.rokidsettings.SettingsCatalog.Destination;
-import io.github.error0327.rokidsettings.SettingsCatalog.Entry;
+import android.view.WindowManager;
+import android.widget.EditText;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class SettingsActivity extends Activity {
-    private final List<Entry> available = SettingsCatalog.ROOT;
     private final SwipeGate swipes = new SwipeGate();
+    private final ArrayList<String> history = new ArrayList<>();
+    private final ArrayList<Integer> selections = new ArrayList<>();
+    private GlassesMenu menu;
     private NavigationPanel panel;
-    private int selection;
-    private int position;
-    private int previewPosition;
-    private boolean editingPosition;
-    private boolean openingPage;
+    private List<GlassesMenu.Row> rows;
+    private String page = GlassesMenu.ROOT;
+    private String query = "";
+    private int index = 1; // Search is above the initially highlighted Network & internet row.
     private boolean unavailable;
-    private boolean continueFullBrowse;
-    private boolean openOnLaunch;
-    private boolean continueDeveloperSetup;
+    private boolean selecting;
+    private boolean longSelect;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        openOnLaunch = state == null;
-        selectLabel(state == null ? R.string.touchpad_navigation_access : state.getInt("selected_label"));
-        if (state != null) {
-            editingPosition = state.getBoolean("editing_position");
-            previewPosition = state.getInt("preview_position");
-            continueFullBrowse = state.getBoolean("continue_full_browse");
-            continueDeveloperSetup = state.getBoolean("continue_developer_setup");
+        menu = new GlassesMenu(this);
+        if (state != null && state.containsKey("page")) {
+            page = state.getString("page", GlassesMenu.ROOT);
+            query = state.getString("query", "");
+            index = state.getInt("index", 1);
+            history.addAll(state.getStringArrayList("history"));
+            selections.addAll(state.getIntegerArrayList("selections"));
         }
-        position = NavigationPanel.loadPosition(this);
-        panel = new NavigationPanel(this, this::handleKey, swipes::reset);
+        panel = new NavigationPanel(this, this::handleKey, () -> {
+            selecting = false;
+            swipes.reset();
+        });
         panel.setMenuActions(() -> step(-1), this::activate, () -> step(1));
+        panel.setSetupAction(this::openSetup);
         setContentView(panel);
         panel.requestFocus();
-        showMenu();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        openingPage = false;
         SettingsNavigationService.setFullSettingsOpen(false);
-        position = NavigationPanel.loadPosition(this);
-        boolean openMirror = openOnLaunch || continueFullBrowse;
-        openOnLaunch = false;
-        boolean resumeDeveloper = continueDeveloperSetup;
-        boolean developerStarted = resumeDeveloper
-                && SettingsNavigationService.clearDeveloperConsentRequest();
-        continueFullBrowse = false;
-        continueDeveloperSetup = false;
-        if (resumeDeveloper && !developerStarted && SettingsNavigationService.isConnected()
-                && openPage(null, Destination.ENABLE_DEVELOPER)) return;
-        if (openMirror && SettingsNavigationService.isConnected()
-                && openPage(Settings.ACTION_SETTINGS, Destination.COMPACT)) return;
-        showMenu();
+        reload();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        state.putInt("selected_label", available.get(selection).label());
-        state.putBoolean("editing_position", editingPosition);
-        state.putInt("preview_position", previewPosition);
-        state.putBoolean("continue_full_browse", continueFullBrowse);
-        state.putBoolean("continue_developer_setup", continueDeveloperSetup);
+        state.putString("page", page);
+        state.putString("query", query);
+        state.putInt("index", index);
+        state.putStringArrayList("history", history);
+        state.putIntegerArrayList("selections", selections);
     }
 
-    private boolean handleKey(KeyEvent event) {
-        int direction = SettingsKeys.direction(event.getKeyCode());
-        boolean confirm = SettingsKeys.select(event.getKeyCode());
-        boolean cancel = editingPosition && event.getKeyCode() == KeyEvent.KEYCODE_BACK;
-        if (direction == 0 && !confirm && !cancel) return false;
-        if (cancel) {
-            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
-                backInMenu();
-            }
-            return true;
-        }
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (confirm && event.getRepeatCount() == 0) activate();
-            if (direction != 0 && swipes.accept(direction, event.getRepeatCount(), event.getEventTime())) {
-                step(direction);
-            }
-        }
-        return true;
+    private void reload() {
+        rows = menu.rows(page, query);
+        index = Math.max(0, Math.min(rows.size() - 1, index));
+        render();
+    }
+
+    private void enter(String next) {
+        history.add(page);
+        selections.add(index);
+        page = next;
+        index = 0;
+        unavailable = false;
+        reload();
     }
 
     @Override
     public void onBackPressed() {
-        if (editingPosition) backInMenu();
-        else super.onBackPressed();
-    }
-
-    private void backInMenu() {
-        editingPosition = false;
-        unavailable = false;
-        showMenu();
-    }
-
-    private void selectLabel(int selectedLabel) {
-        selection = 0;
-        for (int i = 0; i < available.size(); i++) {
-            if (available.get(i).label() == selectedLabel) {
-                selection = i;
-                break;
-            }
+        if (history.isEmpty()) {
+            super.onBackPressed();
+            return;
         }
+        page = history.remove(history.size() - 1);
+        index = selections.remove(selections.size() - 1);
+        unavailable = false;
+        reload();
+    }
+
+    private boolean handleKey(KeyEvent event) {
+        int key = event.getKeyCode();
+        if (SettingsKeys.select(key)) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (event.getRepeatCount() == 0) {
+                    selecting = true;
+                    longSelect = false;
+                }
+                if (event.isLongPress()) longSelect = true;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP && selecting) {
+                selecting = false;
+                if (!event.isCanceled()) {
+                    if (longSelect || event.getEventTime() - event.getDownTime()
+                            >= android.view.ViewConfiguration.getLongPressTimeout()) {
+                        openSetup();
+                    } else {
+                        activate();
+                    }
+                }
+            }
+            return true;
+        }
+        int direction = SettingsKeys.direction(key);
+        if (direction == 0) return false;
+        if (event.getAction() == KeyEvent.ACTION_DOWN
+                && swipes.accept(direction, event.getRepeatCount(), event.getEventTime())) step(direction);
+        return true;
     }
 
     private void step(int direction) {
-        if (openingPage) return;
+        index = Math.max(0, Math.min(rows.size() - 1, index + direction));
         unavailable = false;
-        if (editingPosition) {
-            previewPosition = NavigationPanel.clampPosition(previewPosition + direction);
-        } else {
-            selection = Math.max(0, Math.min(available.size() - 1, selection + direction));
-        }
-        showMenu();
+        render();
+    }
+
+    private void openSetup() {
+        startActivity(new Intent(this, SettingsSetupActivity.class));
     }
 
     private void activate() {
-        if (openingPage) return;
-        if (editingPosition) {
-            position = previewPosition;
-            NavigationPanel.savePosition(this, position);
-            editingPosition = false;
+        if (rows.isEmpty()) return;
+        GlassesMenu.Row selected = rows.get(index);
+        if (GlassesMenu.SEARCH.equals(selected.title())) {
+            search();
+        } else if (GlassesMenu.ROOT.equals(selected.parent()) && menu.hasPage(selected.title())) {
+            enter(selected.title());
         } else {
-            Entry shortcut = available.get(selection);
-            if (shortcut.destination() == Destination.POSITION) {
-                previewPosition = position;
-                editingPosition = true;
-            } else if (shortcut.destination() == Destination.SETUP_NAVIGATION) {
-                if (SettingsNavigationService.isConnected()) {
-                    unavailable = !openPage(Settings.ACTION_SETTINGS, Destination.COMPACT);
-                } else {
-                    continueFullBrowse = openPage(shortcut.action(), Destination.ORIGINAL);
-                    unavailable = !continueFullBrowse;
+            Intent target = NativeSettings.shortcut(this, selected.target(), selected.key());
+            if (target != null) {
+                try {
+                    startActivity(target);
+                    return;
+                } catch (ActivityNotFoundException | SecurityException ignored) {
+                    // A firmware update or device policy can remove a previously resolvable page.
                 }
-            } else {
-                unavailable = !openPage(shortcut.action(), shortcut.destination());
             }
-        }
-        showMenu();
-    }
-
-    private boolean openPage(String action, Destination destination) {
-        boolean needsDeveloperSetup = destination == Destination.ENABLE_DEVELOPER;
-        boolean enabled = SettingsNavigationService.isConnected();
-        if (needsDeveloperSetup && SettingsNavigationService.startDeveloperSetup(this)) {
-            openingPage = true;
-            return true;
-        }
-        if (needsDeveloperSetup) {
-            action = enabled ? Settings.ACTION_DEVICE_INFO_SETTINGS : Settings.ACTION_ACCESSIBILITY_SETTINGS;
-        }
-        Intent intent = NativeSettings.resolve(this, action);
-        if (intent == null && needsDeveloperSetup && !enabled) {
-            action = Settings.ACTION_DEVICE_INFO_SETTINGS;
-            intent = NativeSettings.resolve(this, action);
-        }
-        if (intent == null) return false;
-        continueDeveloperSetup = needsDeveloperSetup && !enabled
-                && Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action);
-        boolean opensHome = Settings.ACTION_SETTINGS.equals(action);
-        SettingsNavigationService.setSettingsOpen(enabled && destination == Destination.COMPACT, opensHome);
-        try {
-            openingPage = true;
-            if (continueDeveloperSetup) SettingsNavigationService.requestDeveloperSetupAfterConsent();
-            startActivity(intent);
-            if (needsDeveloperSetup) {
-                int hint = continueDeveloperSetup ? R.string.developer_accessibility_help
-                        : R.string.developer_build_number_help;
-                Toast.makeText(this, hint, Toast.LENGTH_LONG).show();
-            }
-            return true;
-        } catch (ActivityNotFoundException | SecurityException unavailablePage) {
-            if (continueDeveloperSetup) SettingsNavigationService.clearDeveloperConsentRequest();
-            openingPage = false;
-            continueDeveloperSetup = false;
-            SettingsNavigationService.setFullSettingsOpen(false);
-            return false;
+            showNativeFallback(selected);
         }
     }
 
-    private void showMenu() {
-        if (editingPosition) {
-            panel.show(getText(R.string.display_position),
-                    previewPosition > 0 ? getString(R.string.raise_panel) : "",
-                    getString(R.string.display_position_value, previewPosition + 1,
-                            NavigationPanel.POSITION_COUNT),
-                    previewPosition < NavigationPanel.POSITION_COUNT - 1 ? getString(R.string.lower_panel) : "",
-                    getString(R.string.display_position_help), previewPosition);
+    private void showNativeFallback(GlassesMenu.Row row) {
+        GlassesMenu.Row parent = menu.parentOf(row);
+        Intent containingPage = parent == null ? null : NativeSettings.shortcut(this, parent.target(), parent.key());
+        String label = parent == null ? "" : parent.title();
+        if (containingPage == null) {
+            containingPage = NativeSettings.resolve(this, android.provider.Settings.ACTION_SETTINGS);
+            label = GlassesMenu.ORIGINAL;
+        }
+        Intent target = containingPage;
+        if (target == null || GlassesMenu.ORIGINAL.equals(row.title())) {
+            unavailable = true;
+            render();
             return;
         }
-        Entry selected = available.get(selection);
-        int currentLabel = selected.label();
-        int hint = unavailable ? R.string.control_unavailable
-                : currentLabel == R.string.touchpad_navigation_access && !SettingsNavigationService.isConnected()
-                ? R.string.mirror_setup_hint
-                : currentLabel == R.string.developer_options ? R.string.developer_options_hint
-                : R.string.navigation_help;
-        panel.show(getText(R.string.settings_setup_title),
-                labelAt(selection - 1), labelAt(selection),
-                labelAt(selection + 1), getString(hint), position);
+        new AlertDialog.Builder(this).setTitle(row.title())
+                .setMessage("Android has no direct shortcut for this control on this device.")
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(label, (dialog, button) -> {
+                    try {
+                        startActivity(target);
+                    } catch (ActivityNotFoundException | SecurityException denied) {
+                        unavailable = true;
+                        render();
+                    }
+                }).show();
     }
 
-    private String labelAt(int index) {
-        if (index < 0 || index >= available.size()) return "";
-        int label = available.get(index).label();
-        return getString(label == R.string.touchpad_navigation_access
-                && SettingsNavigationService.isConnected() ? R.string.open_compact_settings : label);
+    private void search() {
+        EditText input = new EditText(this);
+        input.setSingleLine();
+        input.setHint(GlassesMenu.SEARCH);
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(GlassesMenu.SEARCH).setView(input)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.search_go, (ignored, button) -> {
+                    query = input.getText().toString().trim();
+                    if (!query.isEmpty()) enter(GlassesMenu.RESULTS);
+                }).create();
+        input.setOnEditorActionListener((view, action, event) -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            return true;
+        });
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        input.requestFocus();
+        dialog.show();
     }
 
+    private NavigationPanel.Item item(int at) {
+        if (at < 0 || at >= rows.size()) return new NavigationPanel.Item("");
+        GlassesMenu.Row row = rows.get(at);
+        return new NavigationPanel.Item(row.title(), menu.summary(this, row),
+                SettingsIcons.forRow(row.title(), GlassesMenu.ROOT.equals(row.parent())), row.icon());
+    }
+
+    private void render() {
+        String hint = getString(unavailable ? R.string.control_unavailable : R.string.navigation_help);
+        NavigationPanel.Item current = rows.isEmpty() ? new NavigationPanel.Item("No matching settings") : item(index);
+        panel.show(page, item(index - 1), current, item(index + 1), hint, NavigationPanel.loadPosition(this));
+    }
 }

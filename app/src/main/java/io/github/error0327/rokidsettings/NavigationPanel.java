@@ -1,6 +1,8 @@
 package io.github.error0327.rokidsettings;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
@@ -14,6 +16,8 @@ import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -21,7 +25,8 @@ import android.widget.TextView;
 import java.util.function.Predicate;
 
 final class NavigationPanel extends FrameLayout {
-    record Item(String title, String summary, int icon) {
+    record Item(String title, String summary, int icon, String systemIcon) {
+        Item(String title, String summary, int icon) { this(title, summary, icon, ""); }
         Item(String title) { this(title, "", 0); }
     }
     static final int POSITION_COUNT = 7;
@@ -41,6 +46,12 @@ final class NavigationPanel extends FrameLayout {
     private final TextView help;
     private int position = DEFAULT_POSITION;
     private boolean menuActions;
+    private Resources settingsResources;
+    private Resources.Theme iconTheme;
+    private Runnable previousAction;
+    private Runnable nextAction;
+    private float downX, downY;
+    private boolean swiping, multitouch;
 
     NavigationPanel(Context context, Predicate<KeyEvent> handleKey, Runnable releaseKeys) {
         super(context);
@@ -87,11 +98,52 @@ final class NavigationPanel extends FrameLayout {
 
     void setMenuActions(Runnable previousAction, Runnable selectedAction, Runnable nextAction) {
         menuActions = true;
+        this.previousAction = previousAction;
+        this.nextAction = nextAction;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         title.setAccessibilityHeading(true);
         previous.setOnClickListener(view -> previousAction.run());
         selected.setOnClickListener(view -> selectedAction.run());
         next.setOnClickListener(view -> nextAction.run());
+    }
+
+    void setSetupAction(Runnable action) {
+        title.setOnClickListener(view -> action.run());
+        title.setContentDescription("Settings menu options");
+        selected.setOnLongClickListener(view -> {
+            action.run();
+            return true;
+        });
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (!menuActions) return super.dispatchTouchEvent(event);
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            downX = event.getX();
+            downY = event.getY();
+            swiping = false;
+            multitouch = false;
+        }
+        if (action == MotionEvent.ACTION_POINTER_DOWN) multitouch = true;
+        float dx = event.getX() - downX, dy = event.getY() - downY;
+        float delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
+        if (!swiping && (multitouch || ((action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_UP)
+                && Math.abs(delta) > ViewConfiguration.get(getContext()).getScaledTouchSlop()))) {
+            MotionEvent cancel = MotionEvent.obtain(event);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            super.dispatchTouchEvent(cancel);
+            cancel.recycle();
+            swiping = true;
+        }
+        if (swiping) {
+            if (!multitouch && action == MotionEvent.ACTION_UP && Math.abs(delta) >= dp(20))
+                (delta < 0 ? nextAction : previousAction).run();
+        } else {
+            super.dispatchTouchEvent(event);
+        }
+        return true;
     }
 
     void show(CharSequence heading, String before, String current, String after, String hint,
@@ -121,9 +173,11 @@ final class NavigationPanel extends FrameLayout {
     }
 
     private void updateItem(TextView view, Item item, int iconSize) {
-        if (!Integer.valueOf(item.icon()).equals(view.getTag())) {
-            view.setTag(item.icon());
-            Drawable image = item.icon() == 0 ? null : getContext().getDrawable(item.icon());
+        Object iconTag = item.systemIcon().isEmpty() ? item.icon() : item.systemIcon();
+        if (!iconTag.equals(view.getTag())) {
+            view.setTag(iconTag);
+            Drawable image = systemIcon(item.systemIcon());
+            if (image == null && item.icon() != 0) image = getContext().getDrawable(item.icon());
             if (image != null) {
                 image = image.mutate();
                 image.setTint(view == selected ? GREEN : MUTED);
@@ -143,6 +197,22 @@ final class NavigationPanel extends FrameLayout {
         text.setSpan(new ForegroundColorSpan(MUTED), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new StyleSpan(Typeface.NORMAL), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         update(view, text);
+    }
+
+    private Drawable systemIcon(String name) {
+        if (name.isEmpty()) return null;
+        try {
+            if (settingsResources == null) {
+                settingsResources = getContext().getPackageManager().getResourcesForApplication("com.android.settings");
+                iconTheme = settingsResources.newTheme();
+                iconTheme.applyStyle(android.R.style.Theme_Material, true);
+            }
+            int id = settingsResources.getIdentifier(name, "drawable", "com.android.settings");
+            if (id != 0) return settingsResources.getDrawable(id, iconTheme);
+        } catch (PackageManager.NameNotFoundException | Resources.NotFoundException unavailable) {
+            // Other firmware can supply different artwork.
+        }
+        return null;
     }
 
     @Override

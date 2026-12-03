@@ -1,0 +1,498 @@
+{
+  "Settings": [
+    {
+      "title": "Search settings"
+    },
+    {
+      "title": "Network & internet",
+      "summary": "Mobile, Wi‑Fi, hotspot",
+      "icon": "ic_settings_wireless",
+      "target": "android.settings.WIRELESS_SETTINGS"
+    },
+    {
+      "title": "Connected devices",
+      "summary": "Bluetooth, pairing",
+      "icon": "ic_devices_other",
+      "target": "com.android.settings/.Settings$ConnectedDeviceDashboardActivity"
+    },
+    {
+      "title": "Apps",
+      "summary": "Recent apps, default apps",
+      "icon": "ic_apps",
+      "target": "com.android.settings/.Settings$AppDashboardActivity"
+    },
+    {
+      "title": "Notifications",
+      "summary": "Notification history, conversations",
+      "icon": "ic_notifications",
+      "target": "android.settings.NOTIFICATION_SETTINGS"
+    },
+    {
+      "title": "Battery",
+      "icon": "ic_settings_battery_white",
+      "target": "android.intent.action.POWER_USAGE_SUMMARY"
+    },
+    {
+      "title": "Storage",
+      "icon": "ic_storage_white",
+      "target": "android.settings.INTERNAL_STORAGE_SETTINGS"
+    },
+    {
+      "title": "Sound",
+      "summary": "Volume, vibration, Do Not Disturb",
+      "icon": "ic_volume_up_24dp",
+      "target": "android.settings.SOUND_SETTINGS"
+    },
+    {
+      "title": "Display",
+      "summary": "Dark theme, font size, brightness",
+      "icon": "ic_settings_display_white",
+      "target": "android.settings.DISPLAY_SETTINGS"
+    },
+    {
+      "title": "Wallpaper",
+      "summary": "Home, lock screen",
+      "icon": "ic_settings_wallpaper_white",
+      "target": "com.android.settings/.Settings$WallpaperSettingsActivity"
+    },
+    {
+      "title": "Accessibility",
+      "summary": "Display, interaction, audio",
+      "icon": "ic_settings_accessibility",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS"
+    },
+    {
+      "title": "Security",
+      "summary": "Screen lock, Find My Device, app security",
+      "icon": "ic_settings_security_white",
+      "target": "android.settings.SECURITY_SETTINGS"
+    },
+    {
+      "title": "Privacy",
+      "summary": "Permissions, account activity, personal data",
+      "icon": "ic_settings_privacy",
+      "target": "android.settings.PRIVACY_SETTINGS"
+    },
+    {
+      "title": "Location",
+      "icon": "ic_settings_location",
+      "target": "android.settings.LOCATION_SOURCE_SETTINGS"
+    },
+    {
+      "title": "Safety & emergency",
+      "summary": "Emergency SOS, medical info, alerts",
+      "icon": "ic_settings_emergency"
+    },
+    {
+      "title": "Passwords & accounts",
+      "summary": "Saved passwords, autofill, synced accounts",
+      "icon": "ic_settings_accounts",
+      "target": "android.settings.SYNC_SETTINGS"
+    },
+    {
+      "title": "System",
+      "summary": "Languages, gestures, time, backup",
+      "icon": "ic_settings_system_dashboard_white",
+      "target": "com.android.settings/.Settings$SystemDashboardActivity"
+    },
+    {
+      "title": "About phone",
+      "icon": "ic_phone_info",
+      "target": "android.settings.DEVICE_INFO_SETTINGS"
+    },
+    {
+      "title": "All Android settings",
+      "target": "android.settings.SETTINGS"
+    }
+  ],
+  "Network & internet": [
+    {
+      "title": "Internet",
+      "target": "android.settings.NETWORK_PROVIDER_SETTINGS"
+    },
+    {
+      "title": "Calls & SMS",
+      "target": "android.settings.WIRELESS_SETTINGS",
+      "key": "provider_model_calls_sms"
+    },
+    {
+      "title": "SIMs",
+      "target": "android.settings.MOBILE_NETWORK_LIST"
+    },
+    {
+      "title": "Airplane mode",
+      "icon": "ic_airplanemode_active",
+      "target": "android.settings.WIRELESS_SETTINGS",
+      "key": "airplane_mode"
+    },
+    {
+      "title": "Hotspot & tethering",
+      "icon": "ic_wifi_tethering",
+      "target": "com.android.settings/.Settings$TetherSettingsActivity"
+    },
+    {
+      "title": "Data Saver",
+      "icon": "ic_settings_data_usage",
+      "target": "com.android.settings/.Settings$DataSaverSummaryActivity"
+    },
+    {
+      "title": "VPN",
+      "icon": "ic_vpn_key",
+      "target": "com.android.settings/.Settings$VpnSettingsActivity"
+    },
+    {
+      "title": "Mobile plan",
+      "target": "android.settings.WIRELESS_SETTINGS",
+      "key": "manage_mobile_plan"
+    },
+    {
+      "title": "Private DNS",
+      "target": "android.settings.WIRELESS_SETTINGS",
+      "key": "private_dns_settings"
+    }
+  ],
+  "Connected devices": [
+    {
+      "title": "Media devices",
+      "summary": "Connected devices in Android",
+      "target": "com.android.settings/.Settings$ConnectedDeviceDashboardActivity",
+      "key": "available_device_list"
+    },
+    {
+      "title": "Pair new device",
+      "icon": "ic_add_24dp",
+      "target": "com.android.settings/.Settings$ConnectedDeviceDashboardActivity",
+      "key": "add_bt_devices"
+    },
+    {
+      "title": "See all",
+      "summary": "Previously connected devices",
+      "icon": "ic_chevron_right_24dp",
+      "target": "com.android.settings/.Settings$ConnectedDeviceDashboardActivity",
+      "key": "previously_connected_devices_see_all"
+    },
+    {
+      "title": "Connection preferences",
+      "target": "com.android.settings/.Settings$AdvancedConnectedDeviceActivity"
+    }
+  ],
+  "Notifications": [
+    {
+      "title": "App settings",
+      "summary": "Control notifications from individual apps",
+      "target": "android.settings.ALL_APPS_NOTIFICATION_SETTINGS"
+    },
+    {
+      "title": "Notification history",
+      "summary": "Show recent and snoozed notifications",
+      "target": "android.settings.NOTIFICATION_HISTORY"
+    },
+    {
+      "title": "Conversations",
+      "target": "com.android.settings/.Settings$ConversationListSettingsActivity"
+    },
+    {
+      "title": "Device & app notifications",
+      "summary": "Control which apps and devices can read notifications",
+      "target": "com.android.settings/.Settings$NotificationAccessSettingsActivity"
+    },
+    {
+      "title": "Notifications on lock screen",
+      "target": "android.settings.NOTIFICATION_SETTINGS",
+      "key": "lock_screen_notifications"
+    },
+    {
+      "title": "Do Not Disturb",
+      "target": "com.android.settings/.Settings$ZenModeSettingsActivity"
+    },
+    {
+      "title": "Hide silent notifications in status bar",
+      "target": "android.settings.NOTIFICATION_SETTINGS",
+      "key": "silent_icons"
+    },
+    {
+      "title": "Allow notification snoozing",
+      "target": "android.settings.NOTIFICATION_SETTINGS",
+      "key": "show_snooze_options"
+    },
+    {
+      "title": "Notification dot on app icon",
+      "target": "android.settings.NOTIFICATION_SETTINGS",
+      "key": "notification_badging"
+    },
+    {
+      "title": "Enhanced notifications",
+      "target": "android.settings.NOTIFICATION_SETTINGS",
+      "key": "notification_assistant"
+    }
+  ],
+  "Sound": [
+    {
+      "title": "Media volume",
+      "icon": "ic_media_stream",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "media_volume"
+    },
+    {
+      "title": "Do Not Disturb",
+      "target": "com.android.settings/.Settings$ZenModeSettingsActivity"
+    },
+    {
+      "title": "Phone ringtone",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "phone_ringtone"
+    },
+    {
+      "title": "Media",
+      "target": "com.android.settings/.Settings$MediaControlsSettingsActivity"
+    },
+    {
+      "title": "Vibrate for calls",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "vibrate_for_calls"
+    },
+    {
+      "title": "Default notification sound",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "notification_ringtone"
+    },
+    {
+      "title": "Default alarm sound",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "alarm_ringtone"
+    },
+    {
+      "title": "Dial pad tones",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "dial_pad_tones"
+    },
+    {
+      "title": "Screen locking sound",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "screen_locking_sounds"
+    },
+    {
+      "title": "Charging sounds and vibration",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "charging_sounds"
+    },
+    {
+      "title": "Touch sounds",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "touch_sounds"
+    },
+    {
+      "title": "Always show icon when in vibrate mode",
+      "target": "android.settings.SOUND_SETTINGS",
+      "key": "vibrate_icon"
+    }
+  ],
+  "Display": [
+    {
+      "title": "Brightness level",
+      "target": "android.settings.DISPLAY_SETTINGS",
+      "key": "brightness"
+    },
+    {
+      "title": "Lock screen",
+      "target": "com.android.settings/.Settings$LockScreenSettingsActivity"
+    },
+    {
+      "title": "Screen timeout",
+      "target": "android.settings.DISPLAY_SETTINGS",
+      "key": "screen_timeout"
+    },
+    {
+      "title": "Dark theme",
+      "target": "com.android.settings/.Settings$DarkThemeSettingsActivity"
+    },
+    {
+      "title": "Font size",
+      "target": "android.settings.DISPLAY_SETTINGS",
+      "key": "font_size"
+    },
+    {
+      "title": "Display size",
+      "target": "android.settings.DISPLAY_SETTINGS",
+      "key": "display_settings_screen_zoom"
+    },
+    {
+      "title": "Night Light",
+      "target": "com.android.settings/.Settings$NightDisplaySettingsActivity"
+    },
+    {
+      "title": "Colors",
+      "target": "android.settings.DISPLAY_SETTINGS",
+      "key": "color_mode"
+    }
+  ],
+  "Accessibility": [
+    {
+      "title": "Downloaded apps",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "user_installed_services_category"
+    },
+    {
+      "title": "Text and display",
+      "icon": "ic_text_and_display",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "text_and_display_preference_screen"
+    },
+    {
+      "title": "Extra dim",
+      "icon": "ic_reduce_bright_colors",
+      "target": "com.android.settings/.Settings$ReduceBrightColorsSettingsActivity"
+    },
+    {
+      "title": "Dark theme",
+      "icon": "ic_dark_ui",
+      "target": "com.android.settings/.Settings$DarkThemeSettingsActivity"
+    },
+    {
+      "title": "Magnification",
+      "icon": "ic_accessibility_magnification",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "magnification_preference_screen"
+    },
+    {
+      "title": "Timing controls",
+      "icon": "ic_tap_assistance",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "tap_assistance_preference_screen"
+    },
+    {
+      "title": "System controls",
+      "icon": "ic_system_controls",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "system_controls_preference_screen"
+    },
+    {
+      "title": "Vibration & haptic strength",
+      "icon": "ic_vibration",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "vibration_preference_screen"
+    },
+    {
+      "title": "Caption preferences",
+      "icon": "ic_captioning",
+      "target": "com.android.settings/.Settings$CaptioningSettingsActivity"
+    },
+    {
+      "title": "Audio adjustment",
+      "icon": "ic_audio_adjustment",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "audio_adjustment_preference_screen"
+    },
+    {
+      "title": "Accessibility shortcuts",
+      "target": "android.settings.ACCESSIBILITY_SETTINGS",
+      "key": "accessibility_shortcuts_preference_screen"
+    }
+  ],
+  "Security": [
+    {
+      "title": "Screen lock",
+      "target": "android.settings.SECURITY_SETTINGS",
+      "key": "unlock_set_or_change"
+    },
+    {
+      "title": "Device admin apps",
+      "target": "com.android.settings/.Settings$DeviceAdminSettingsActivity"
+    },
+    {
+      "title": "Encryption & credentials",
+      "target": "android.settings.SECURITY_SETTINGS",
+      "key": "encryption_and_credential"
+    },
+    {
+      "title": "Trust agents",
+      "target": "android.settings.SECURITY_SETTINGS",
+      "key": "manage_trust_agents"
+    },
+    {
+      "title": "App pinning",
+      "target": "android.settings.SECURITY_SETTINGS",
+      "key": "screen_pinning_settings"
+    }
+  ],
+  "Privacy": [
+    {
+      "title": "Accessibility usage",
+      "target": "android.intent.action.REVIEW_ACCESSIBILITY_SERVICES"
+    },
+    {
+      "title": "Privacy dashboard",
+      "summary": "Show which apps recently used permissions",
+      "target": "android.intent.action.REVIEW_PERMISSION_USAGE"
+    },
+    {
+      "title": "Permission manager",
+      "summary": "Control app access to your data",
+      "target": "android.intent.action.MANAGE_PERMISSIONS"
+    },
+    {
+      "title": "Show passwords",
+      "summary": "Display characters briefly as you type",
+      "target": "android.settings.PRIVACY_SETTINGS",
+      "key": "show_password"
+    },
+    {
+      "title": "Notifications on lock screen",
+      "target": "android.settings.PRIVACY_SETTINGS",
+      "key": "privacy_lock_screen_notifications"
+    },
+    {
+      "title": "Show clipboard access",
+      "summary": "Show a message when apps access text, images, or other content you’ve copied",
+      "target": "android.settings.PRIVACY_SETTINGS",
+      "key": "show_clip_access_notification"
+    }
+  ],
+  "Location": [
+    {
+      "title": "Use location",
+      "target": "android.settings.LOCATION_SOURCE_SETTINGS"
+    },
+    {
+      "title": "See all",
+      "icon": "ic_chevron_right_24dp",
+      "target": "android.settings.LOCATION_SOURCE_SETTINGS",
+      "key": "recent_location_access_see_all_button"
+    },
+    {
+      "title": "App location permissions",
+      "target": "android.settings.LOCATION_SOURCE_SETTINGS",
+      "key": "app_level_permissions"
+    },
+    {
+      "title": "Location services",
+      "target": "com.android.settings/.Settings$ScanningSettingsActivity"
+    }
+  ],
+  "Safety & emergency": [
+    {
+      "title": "Emergency SOS",
+      "icon": "ic_emergency_gesture_24dp"
+    }
+  ],
+  "System": [
+    {
+      "title": "Languages & input",
+      "icon": "ic_settings_language",
+      "target": "com.android.settings/.Settings$LanguageAndInputSettingsActivity"
+    },
+    {
+      "title": "Date & time",
+      "icon": "ic_settings_date_time",
+      "target": "com.android.settings/.Settings$DateTimeSettingsActivity"
+    },
+    {
+      "title": "Backup",
+      "target": "com.android.settings/.backup.UserBackupSettingsActivity"
+    },
+    {
+      "title": "Developer options",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+    }
+  ]
+}
