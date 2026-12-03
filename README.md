@@ -14,11 +14,11 @@ The app handles swipes and taps on its main menu and first-level submenus. You c
 
 Enable **Settings touchpad navigation** in Android Accessibility if you want to use the optional compact browser for the original Android menus. The service lets the browser read Android’s menu rows, highlight one row per swipe, and open the selected row with a tap.
 
-### Enable Developer options with the HiRocket remote
+### Enable Developer options with the Hi Rokid remote
 
-You can use the HiRocket remote for these steps even with touchpad Accessibility turned off.
+You can use the Hi Rokid remote for these steps even with touchpad Accessibility turned off.
 
-1. On your phone, open **HiRocket** and open the remote control for your glasses.
+1. On your phone, open **Hi Rokid** and open the remote control for your glasses.
 2. Use the remote to open **Settings → About phone** on the glasses. This opens Android’s device information page.
 3. Scroll to **Build number**. Use the remote to click that row **seven times**. If Android asks for your device PIN, enter it on the device to finish.
 4. Go back to the main **Settings** menu on the glasses and open **System → Developer options**. You’ll find **Wireless debugging** there.
