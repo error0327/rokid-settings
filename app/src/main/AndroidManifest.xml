@@ -1,19 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <queries>
-        <package android:name="com.android.settings" />
-        <intent><action android:name="android.settings.MANAGE_DEFAULT_APPS_SETTINGS" /></intent>
         <intent>
             <action android:name="android.settings.SETTINGS" />
         </intent>
         <intent><action android:name="android.settings.APPLICATION_DEVELOPMENT_SETTINGS" /></intent>
         <intent><action android:name="android.settings.ACCESSIBILITY_SETTINGS" /></intent>
-        <intent><action android:name="android.settings.WIFI_SETTINGS" /></intent>
-        <intent><action android:name="android.settings.BLUETOOTH_SETTINGS" /></intent>
-        <intent><action android:name="android.settings.DISPLAY_SETTINGS" /></intent>
-        <intent><action android:name="android.settings.SOUND_SETTINGS" /></intent>
-        <intent><action android:name="android.settings.APPLICATION_SETTINGS" /></intent>
-        <intent><action android:name="android.settings.INTERNAL_STORAGE_SETTINGS" /></intent>
-        <intent><action android:name="android.settings.DATE_SETTINGS" /></intent>
         <intent><action android:name="android.settings.DEVICE_INFO_SETTINGS" /></intent>
     </queries>
 

@@ -9,7 +9,9 @@
     <string name="browse_every_setting">Browse every setting</string>
     <string name="open_category_hint">Tap to open category</string>
     <string name="browse_developer_options">Browse Developer options</string>
-    <string name="touchpad_navigation_access">Touchpad navigation access</string>
+    <string name="touchpad_navigation_access">Enable touchpad navigation</string>
+    <string name="settings_setup_title">Settings setup</string>
+    <string name="open_compact_settings">Open compact Settings</string>
     <string name="browse_accessibility">Browse Accessibility</string>
     <string name="captions">Caption preferences</string>
     <string name="network_internet">Network &amp; internet</string>

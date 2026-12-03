@@ -34,9 +34,6 @@ import java.util.stream.Collectors;
 public final class SettingsNavigationService extends AccessibilityService {
     private enum DeveloperConsent { NONE, WAITING, STARTED }
 
-    private static final int NATIVE_ROW = 0;
-    private static final int DISPLAY_POSITION = -1;
-    private static final int DEVELOPER_OPTIONS = -2;
     private static boolean fullSettingsOpen;
     private static boolean openedSettingsHome;
     private static SettingsNavigationService connectedService;
@@ -58,17 +55,14 @@ public final class SettingsNavigationService extends AccessibilityService {
     private NavigationPanel panel;
     private AccessibilityNodeInfo selected;
     private String selectedLabel;
-    private String positionAnchor;
     private CharSequence screenTitle;
     private Page visiblePage;
     private int homeWindow = -1;
     private int observedSession = -1;
     private PageScroll pageScroll;
     private boolean leaving;
-    private int shortcut = NATIVE_ROW;
-    private boolean editingPosition;
+    private boolean originalSelected;
     private int savedPosition;
-    private int previewPosition;
     private boolean failedClick;
     private boolean launchingNativeItem;
 
@@ -263,8 +257,7 @@ public final class SettingsNavigationService extends AccessibilityService {
             visiblePage = page;
             selected = null;
             selectedLabel = pageSelections.get(page);
-            shortcut = NATIVE_ROW;
-            editingPosition = false;
+            originalSelected = false;
             failedClick = false;
             pageScroll = null;
             queuedActions.clear();
@@ -278,9 +271,6 @@ public final class SettingsNavigationService extends AccessibilityService {
         }
         if (pageScroll != null) return;
         List<Row> rows = rows(root);
-        if (page.windowId() == homeWindow && positionAnchor == null && !rows.isEmpty()) {
-            positionAnchor = rows.get(initialIndex(root, rows)).label();
-        }
         int current = indexOf(rows);
         if (current < 0 && !rows.isEmpty()) current = initialIndex(root, rows);
         showRows(rows, current);
@@ -303,19 +293,12 @@ public final class SettingsNavigationService extends AccessibilityService {
         AccessibilityNodeInfo root = settingsRoot();
         if (root == null || panel == null) return;
         List<Row> rows = rows(root);
-        if (editingPosition) {
-            if (direction == 0) {
-                savedPosition = previewPosition;
-                NavigationPanel.savePosition(this, savedPosition);
-                editingPosition = false;
-            } else {
-                previewPosition = NavigationPanel.clampPosition(previewPosition + direction);
+        if (originalSelected) {
+            if (direction == 0) openOriginalSettings();
+            else if (direction < 0) {
+                originalSelected = false;
+                showRows(rows, indexOf(rows));
             }
-            showRows(rows, indexOf(rows));
-            return;
-        }
-        if (shortcut != NATIVE_ROW) {
-            navigateShortcut(rows, direction);
             return;
         }
         if (selected == null) return;
@@ -332,55 +315,30 @@ public final class SettingsNavigationService extends AccessibilityService {
         int current = indexOf(rows);
         if (current < 0) return;
         int next = current + direction;
-        int positionIndex = positionIndex(rows);
-        if ((direction < 0 && current == positionIndex)
-                || (direction > 0 && next == positionIndex)) {
-            shortcut = direction < 0 ? DEVELOPER_OPTIONS : DISPLAY_POSITION;
-            showRows(rows, positionIndex);
-            return;
-        }
         Row nextRow = next >= 0 && next < rows.size() ? rows.get(next) : null;
         AccessibilityNodeInfo container = scrollContainer(selected);
         if (container != null && (nextRow == null || !inside(nextRow.node(), container))
                 && startScroll(rows, container, direction)) return;
         if (nextRow != null) showRows(rows, next);
+        else if (direction > 0 && visiblePage != null && visiblePage.windowId() == homeWindow) {
+            originalSelected = true;
+            showRows(rows, current);
+        }
     }
 
-    private void navigateShortcut(List<Row> rows, int direction) {
-        int anchor = positionIndex(rows);
-        if (anchor < 0) {
-            shortcut = NATIVE_ROW;
-            refreshSelection();
+    private void openOriginalSettings() {
+        Intent target = NativeSettings.resolve(this, Settings.ACTION_SETTINGS);
+        if (target == null) {
+            showUnavailable();
             return;
         }
-        if (direction == 0) {
-            if (shortcut == DISPLAY_POSITION) {
-                previewPosition = savedPosition;
-                editingPosition = true;
-            } else {
-                Intent developerOptions = NativeSettings.resolve(this, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
-                if (developerOptions == null) {
-                    showUnavailable();
-                    return;
-                }
-                try {
-                    startActivity(new Intent(developerOptions).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    handOffToAndroid();
-                    return;
-                } catch (ActivityNotFoundException | SecurityException unavailable) {
-                    showUnavailable();
-                    return;
-                }
-            }
-        } else if (direction < 0 && shortcut == DEVELOPER_OPTIONS) {
-            shortcut = DISPLAY_POSITION;
-        } else if (direction > 0 && shortcut == DISPLAY_POSITION) {
-            shortcut = DEVELOPER_OPTIONS;
-        } else if (direction > 0 || anchor > 0) {
-            shortcut = NATIVE_ROW;
-            if (direction < 0) anchor--;
+        try {
+            startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            setFullSettingsOpen(false);
+            hidePanel();
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            showUnavailable();
         }
-        showRows(rows, anchor);
     }
 
     private boolean beginDeveloperSetup(Context origin) {
@@ -439,9 +397,8 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     private void goBack() {
         if (leaving || settingsRoot() == null) return;
-        if (editingPosition || shortcut != NATIVE_ROW) {
-            if (editingPosition) editingPosition = false;
-            else shortcut = NATIVE_ROW;
+        if (originalSelected) {
+            originalSelected = false;
             refreshSelection();
             return;
         }
@@ -471,14 +428,6 @@ public final class SettingsNavigationService extends AccessibilityService {
         return 0;
     }
 
-    private int positionIndex(List<Row> rows) {
-        if (visiblePage == null || visiblePage.windowId() != homeWindow) return -1;
-        for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i).label().equals(positionAnchor)) return i;
-        }
-        return -1;
-    }
-
     private List<Row> rows(AccessibilityNodeInfo root) {
         List<Row> rows = new ArrayList<>();
         collectRows(root, rows, false);
@@ -495,10 +444,10 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (!node.isVisibleToUser()) return;
         boolean action = node.isClickable() && !node.isScrollable();
         if (action) {
-            addRow(node, node, rows);
+            addRow(node, node, rows, insideAction);
         } else if (!insideAction && isInformationTitle(node)) {
             AccessibilityNodeInfo parent = node.getParent();
-            if (hasSummary(parent)) addRow(node, parent, rows);
+            if (hasSummary(parent)) addRow(node, parent, rows, false);
         }
         for (int i = 0; i < node.getChildCount(); i++) {
             AccessibilityNodeInfo child = node.getChild(i);
@@ -522,7 +471,8 @@ public final class SettingsNavigationService extends AccessibilityService {
         return false;
     }
 
-    private void addRow(AccessibilityNodeInfo node, AccessibilityNodeInfo contentNode, List<Row> rows) {
+    private void addRow(AccessibilityNodeInfo node, AccessibilityNodeInfo contentNode, List<Row> rows,
+                        boolean insideAction) {
         Rect bounds = new Rect();
         node.getBoundsInScreen(bounds);
         if (bounds.isEmpty()) return;
@@ -530,14 +480,29 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (node != contentNode) addLabel(content, node.getText());
         collectLabels(contentNode, content);
         List<String> labels = new ArrayList<>(content);
+        if (insideAction && labels.isEmpty()) return;
         String title = labels.isEmpty() ? getString(R.string.untitled_control) : labels.get(0);
         String key = node.getViewIdResourceName() + ":" + title;
-        String summary = labels.size() > 1 ? String.join(" · ", labels.subList(1, labels.size())) : "";
+        Set<String> subtitles = new LinkedHashSet<>();
+        collectSubtitles(contentNode, subtitles);
+        String summary = !subtitles.isEmpty() ? String.join(" · ", subtitles)
+                : labels.size() > 1 ? String.join(" · ", labels.subList(1, labels.size())) : "";
+        boolean category = visiblePage != null && visiblePage.windowId() == homeWindow;
+        int icon = SettingsIcons.forRow(title, category);
         AccessibilityNodeInfo toggle = checkableNode(node);
         if (toggle != null) {
             title = getString(toggle.isChecked() ? R.string.control_enabled : R.string.control_disabled, title);
         }
-        rows.add(new Row(node, bounds, key, title, summary));
+        rows.add(new Row(node, bounds, key, title, summary, icon));
+    }
+
+    private void collectSubtitles(AccessibilityNodeInfo node, Set<String> subtitles) {
+        String id = node.getViewIdResourceName();
+        if (id != null && id.endsWith(":id/summary")) addLabel(subtitles, node.getText());
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo child = node.getChild(i);
+            if (child != null) collectSubtitles(child, subtitles);
+        }
     }
 
     private void collectLabels(AccessibilityNodeInfo node, Set<String> labels) {
@@ -617,34 +582,20 @@ public final class SettingsNavigationService extends AccessibilityService {
             getSystemService(WindowManager.class).addView(panel, params);
             panel.requestFocus();
         }
-        String positionTitle = getString(R.string.display_position);
-        String developerTitle = getString(R.string.developer_options);
-        if (editingPosition) {
-            panel.show(positionTitle, "",
-                    getString(R.string.display_position_value, previewPosition + 1,
-                            NavigationPanel.POSITION_COUNT),
-                    "", getString(R.string.display_position_help), previewPosition);
+        CharSequence title = screenTitle == null || screenTitle.length() == 0
+                ? getText(R.string.android_settings) : screenTitle;
+        String hint = getString(failedClick ? R.string.control_unavailable : R.string.navigation_help);
+        var empty = new NavigationPanel.Item("");
+        Row row = rows.get(current);
+        if (originalSelected) {
+            panel.show(title, row.item(), new NavigationPanel.Item(
+                            getString(R.string.all_android_settings), "", android.R.drawable.ic_menu_manage),
+                    empty, hint, savedPosition);
         } else {
-            CharSequence title = screenTitle == null || screenTitle.length() == 0
-                    ? getText(R.string.android_settings) : screenTitle;
-            String hint = getString(failedClick ? R.string.control_unavailable
-                    : R.string.navigation_help);
-            int anchor = positionIndex(rows);
-            String previous = current > 0 ? rows.get(current - 1).title() : "";
-            if (shortcut == DEVELOPER_OPTIONS) {
-                panel.show(title, positionTitle, developerTitle, getString(R.string.developer_menu_summary),
-                        rows.get(current).title(), hint, savedPosition);
-            } else if (shortcut == DISPLAY_POSITION) {
-                panel.show(title, previous, positionTitle, developerTitle, hint, savedPosition);
-            } else {
-                String before = current == anchor ? developerTitle
-                        : previous;
-                String after = current + 1 == anchor ? positionTitle
-                        : current + 1 < rows.size() ? rows.get(current + 1).title() : "";
-                Row row = rows.get(current);
-                String rowHint = row.node().isClickable() ? hint : getString(R.string.information_row_help);
-                panel.show(title, before, row.title(), row.summary(), after, rowHint, savedPosition);
-            }
+            var previous = current > 0 ? rows.get(current - 1).item() : empty;
+            var after = current + 1 < rows.size() ? rows.get(current + 1).item() : empty;
+            String rowHint = row.node().isClickable() ? hint : getString(R.string.information_row_help);
+            panel.show(title, previous, row.item(), after, rowHint, savedPosition);
         }
     }
 
@@ -670,17 +621,18 @@ public final class SettingsNavigationService extends AccessibilityService {
     private void resetPage() {
         selected = null;
         selectedLabel = null;
-        positionAnchor = null;
         pageScroll = null;
         queuedActions.clear();
-        shortcut = NATIVE_ROW;
-        editingPosition = false;
+        originalSelected = false;
         failedClick = false;
     }
 
     private record PressedKey(int device, int code) {}
     private record Page(int windowId, String title) {}
-    private record Row(AccessibilityNodeInfo node, Rect bounds, String label, String title, String summary) {}
+    private record Row(AccessibilityNodeInfo node, Rect bounds, String label, String title, String summary,
+                       int icon) {
+        NavigationPanel.Item item() { return new NavigationPanel.Item(title, summary, icon); }
+    }
     private record PageScroll(int direction, AccessibilityNodeInfo container, List<String> visible) {}
 
 }

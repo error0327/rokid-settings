@@ -9,14 +9,12 @@ import android.view.KeyEvent;
 import android.widget.Toast;
 import io.github.error0327.rokidsettings.SettingsCatalog.Destination;
 import io.github.error0327.rokidsettings.SettingsCatalog.Entry;
-import java.util.ArrayList;
 import java.util.List;
 
 public final class SettingsActivity extends Activity {
-    private final List<Entry> available = new ArrayList<>();
+    private final List<Entry> available = SettingsCatalog.ROOT;
     private final SwipeGate swipes = new SwipeGate();
     private NavigationPanel panel;
-    private Entry group;
     private int selection;
     private int position;
     private int previewPosition;
@@ -24,15 +22,14 @@ public final class SettingsActivity extends Activity {
     private boolean openingPage;
     private boolean unavailable;
     private boolean continueFullBrowse;
+    private boolean openOnLaunch;
     private boolean continueDeveloperSetup;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        int groupLabel = state == null ? 0 : state.getInt("group_label");
-        group = SettingsCatalog.ROOT.stream().filter(entry -> entry.isGroup()
-                && entry.label() == groupLabel && isAvailable(entry)).findFirst().orElse(null);
-        loadRows(state == null ? R.string.developer_options : state.getInt("selected_label"));
+        openOnLaunch = state == null;
+        selectLabel(state == null ? R.string.touchpad_navigation_access : state.getInt("selected_label"));
         if (state != null) {
             editingPosition = state.getBoolean("editing_position");
             previewPosition = state.getInt("preview_position");
@@ -53,7 +50,8 @@ public final class SettingsActivity extends Activity {
         openingPage = false;
         SettingsNavigationService.setFullSettingsOpen(false);
         position = NavigationPanel.loadPosition(this);
-        boolean openMirror = continueFullBrowse;
+        boolean openMirror = openOnLaunch || continueFullBrowse;
+        openOnLaunch = false;
         boolean resumeDeveloper = continueDeveloperSetup;
         boolean developerStarted = resumeDeveloper
                 && SettingsNavigationService.clearDeveloperConsentRequest();
@@ -70,7 +68,6 @@ public final class SettingsActivity extends Activity {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putInt("selected_label", available.get(selection).label());
-        state.putInt("group_label", group == null ? 0 : group.label());
         state.putBoolean("editing_position", editingPosition);
         state.putInt("preview_position", previewPosition);
         state.putBoolean("continue_full_browse", continueFullBrowse);
@@ -80,7 +77,7 @@ public final class SettingsActivity extends Activity {
     private boolean handleKey(KeyEvent event) {
         int direction = SettingsKeys.direction(event.getKeyCode());
         boolean confirm = SettingsKeys.select(event.getKeyCode());
-        boolean cancel = (editingPosition || group != null) && event.getKeyCode() == KeyEvent.KEYCODE_BACK;
+        boolean cancel = editingPosition && event.getKeyCode() == KeyEvent.KEYCODE_BACK;
         if (direction == 0 && !confirm && !cancel) return false;
         if (cancel) {
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
@@ -99,26 +96,17 @@ public final class SettingsActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (editingPosition || group != null) backInMenu();
+        if (editingPosition) backInMenu();
         else super.onBackPressed();
     }
 
     private void backInMenu() {
-        if (editingPosition) {
-            editingPosition = false;
-        } else if (group != null) {
-            int groupLabel = group.label();
-            group = null;
-            loadRows(groupLabel);
-        }
+        editingPosition = false;
         unavailable = false;
         showMenu();
     }
 
-    private void loadRows(int selectedLabel) {
-        available.clear();
-        List<Entry> source = group == null ? SettingsCatalog.ROOT : group.children();
-        source.stream().filter(this::isAvailable).forEach(available::add);
+    private void selectLabel(int selectedLabel) {
         selection = 0;
         for (int i = 0; i < available.size(); i++) {
             if (available.get(i).label() == selectedLabel) {
@@ -126,12 +114,6 @@ public final class SettingsActivity extends Activity {
                 break;
             }
         }
-    }
-
-    private boolean isAvailable(Entry entry) {
-        if (entry.isGroup()) return entry.children().stream().anyMatch(this::isAvailable);
-        return entry.action() == null || entry.destination() == Destination.ORIGINAL
-                || NativeSettings.resolve(this, entry.action()) != null;
     }
 
     private void step(int direction) {
@@ -153,18 +135,15 @@ public final class SettingsActivity extends Activity {
             editingPosition = false;
         } else {
             Entry shortcut = available.get(selection);
-            if (shortcut.isGroup()) {
-                group = shortcut;
-                loadRows(0);
-            } else if (shortcut.destination() == Destination.POSITION) {
+            if (shortcut.destination() == Destination.POSITION) {
                 previewPosition = position;
                 editingPosition = true;
-            } else if (shortcut.label() == R.string.browse_every_setting
-                    && !SettingsNavigationService.isConnected()) {
-                continueFullBrowse = openPage(Settings.ACTION_ACCESSIBILITY_SETTINGS, Destination.ORIGINAL);
-                unavailable = !continueFullBrowse;
-                if (continueFullBrowse) {
-                    Toast.makeText(this, R.string.developer_accessibility_help, Toast.LENGTH_LONG).show();
+            } else if (shortcut.destination() == Destination.SETUP_NAVIGATION) {
+                if (SettingsNavigationService.isConnected()) {
+                    unavailable = !openPage(Settings.ACTION_SETTINGS, Destination.COMPACT);
+                } else {
+                    continueFullBrowse = openPage(shortcut.action(), Destination.ORIGINAL);
+                    unavailable = !continueFullBrowse;
                 }
             } else {
                 unavailable = !openPage(shortcut.action(), shortcut.destination());
@@ -225,17 +204,20 @@ public final class SettingsActivity extends Activity {
         Entry selected = available.get(selection);
         int currentLabel = selected.label();
         int hint = unavailable ? R.string.control_unavailable
-                : currentLabel == R.string.browse_every_setting && !SettingsNavigationService.isConnected()
-                ? R.string.mirror_setup_hint : selected.isGroup() ? R.string.open_category_hint
-                : currentLabel == R.string.browse_developer_options ? R.string.developer_options_hint
+                : currentLabel == R.string.touchpad_navigation_access && !SettingsNavigationService.isConnected()
+                ? R.string.mirror_setup_hint
+                : currentLabel == R.string.developer_options ? R.string.developer_options_hint
                 : R.string.navigation_help;
-        panel.show(getText(group == null ? R.string.shortcuts_title : group.label()),
-                labelAt(selection - 1), getString(currentLabel),
+        panel.show(getText(R.string.settings_setup_title),
+                labelAt(selection - 1), labelAt(selection),
                 labelAt(selection + 1), getString(hint), position);
     }
 
     private String labelAt(int index) {
-        return index < 0 || index >= available.size() ? "" : getString(available.get(index).label());
+        if (index < 0 || index >= available.size()) return "";
+        int label = available.get(index).label();
+        return getString(label == R.string.touchpad_navigation_access
+                && SettingsNavigationService.isConnected() ? R.string.open_compact_settings : label);
     }
 
 }

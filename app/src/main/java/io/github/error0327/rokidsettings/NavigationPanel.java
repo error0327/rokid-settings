@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -20,6 +21,9 @@ import android.widget.TextView;
 import java.util.function.Predicate;
 
 final class NavigationPanel extends FrameLayout {
+    record Item(String title, String summary, int icon) {
+        Item(String title) { this(title, "", 0); }
+    }
     static final int POSITION_COUNT = 7;
     static final int DEFAULT_POSITION = 2;
     private static final int STANDARD_MENU_HEIGHT_DP = 204;
@@ -37,8 +41,6 @@ final class NavigationPanel extends FrameLayout {
     private final TextView help;
     private int position = DEFAULT_POSITION;
     private boolean menuActions;
-    private String selectedTitle;
-    private String selectedSummary;
 
     NavigationPanel(Context context, Predicate<KeyEvent> handleKey, Runnable releaseKeys) {
         super(context);
@@ -58,14 +60,14 @@ final class NavigationPanel extends FrameLayout {
         addView(menu, layout);
 
         title = addRow(17, GREEN, true, 1, 36);
-        previous = addRow(17, MUTED, false, 1, 36);
+        previous = addRow(17, MUTED, false, 2, 36);
         selected = addRow(23, GREEN, true, 4, 64);
         GradientDrawable outline = new GradientDrawable();
         outline.setColor(0xFF102519);
         outline.setCornerRadius(dp(12));
         outline.setStroke(dp(2), GREEN);
         selected.setBackground(outline);
-        next = addRow(17, MUTED, false, 1, 36);
+        next = addRow(17, MUTED, false, 2, 36);
         help = addRow(14, MUTED, false, 1, 32);
     }
 
@@ -99,14 +101,18 @@ final class NavigationPanel extends FrameLayout {
 
     void show(CharSequence heading, String before, String current, String summary, String after,
               String hint, int verticalPosition) {
+        show(heading, new Item(before), new Item(current, summary, 0), new Item(after), hint, verticalPosition);
+    }
+
+    void show(CharSequence heading, Item before, Item current, Item after, String hint, int verticalPosition) {
         update(title, heading);
-        update(previous, before);
-        updateSelection(current, summary);
-        update(next, after);
+        updateItem(previous, before, 18);
+        updateItem(selected, current, 22);
+        updateItem(next, after, 18);
         update(help, hint);
         if (menuActions) {
-            previous.setEnabled(!before.isEmpty());
-            next.setEnabled(!after.isEmpty());
+            previous.setEnabled(!before.title().isEmpty());
+            next.setEnabled(!after.title().isEmpty());
         }
         if (position != verticalPosition) {
             position = verticalPosition;
@@ -114,21 +120,29 @@ final class NavigationPanel extends FrameLayout {
         }
     }
 
-    private void updateSelection(String current, String summary) {
-        if (TextUtils.equals(selectedTitle, current) && TextUtils.equals(selectedSummary, summary)) return;
-        selectedTitle = current;
-        selectedSummary = summary;
-        if (summary.isEmpty()) {
-            selected.setText(current);
+    private void updateItem(TextView view, Item item, int iconSize) {
+        if (!Integer.valueOf(item.icon()).equals(view.getTag())) {
+            view.setTag(item.icon());
+            Drawable image = item.icon() == 0 ? null : getContext().getDrawable(item.icon());
+            if (image != null) {
+                image = image.mutate();
+                image.setTint(view == selected ? GREEN : MUTED);
+                image.setBounds(0, 0, dp(iconSize), dp(iconSize));
+            }
+            view.setCompoundDrawablesRelative(image, null, null, null);
+            view.setCompoundDrawablePadding(dp(8));
+        }
+        if (item.summary().isEmpty()) {
+            update(view, item.title());
             return;
         }
-        SpannableStringBuilder text = new SpannableStringBuilder(current).append('\n');
+        SpannableStringBuilder text = new SpannableStringBuilder(item.title()).append('\n');
         int start = text.length();
-        text.append(summary);
+        text.append(item.summary());
         text.setSpan(new RelativeSizeSpan(0.66f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new ForegroundColorSpan(MUTED), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new StyleSpan(Typeface.NORMAL), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        selected.setText(text);
+        update(view, text);
     }
 
     @Override
