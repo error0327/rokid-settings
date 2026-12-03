@@ -65,6 +65,88 @@ public final class SettingsNavigationService extends AccessibilityService {
     private int savedPosition;
     private boolean failedClick;
     private boolean launchingNativeItem;
+    private String requestedControl;
+    private int developerWindow = -1;
+    private long controlDeadline;
+    private final Runnable activateRequestedControl = this::activateRequestedControl;
+
+    static void prepareControl(String title) {
+        if (connectedService == null) return;
+        connectedService.cancelControl();
+        if (title == null) return;
+        connectedService.requestedControl = title;
+        connectedService.controlDeadline = android.os.SystemClock.uptimeMillis() + 4500;
+        connectedService.main.postDelayed(connectedService.activateRequestedControl, 100);
+    }
+
+    private void cancelControl() {
+        requestedControl = null;
+        developerWindow = -1;
+        main.removeCallbacks(activateRequestedControl);
+    }
+
+    private void activateRequestedControl() {
+        if (requestedControl == null) return;
+        boolean targetWindowFocused = false;
+        AccessibilityNodeInfo root = null;
+        for (AccessibilityWindowInfo window : getWindows()) {
+            if (window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION && window.isFocused()
+                    && window.getId() == developerWindow) {
+                targetWindowFocused = true;
+                root = window.getRoot();
+                break;
+            }
+        }
+        if (android.os.SystemClock.uptimeMillis() >= controlDeadline) {
+            if (targetWindowFocused) performGlobalAction(GLOBAL_ACTION_BACK);
+            cancelControl();
+            android.widget.Toast.makeText(this, "Could not activate the selected Android control",
+                    android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (isSettings(root) && developerWindow >= 0 && root.getWindowId() == developerWindow) {
+            AccessibilityNodeInfo control = exactDeveloperControl(root, requestedControl);
+            if (control != null) {
+                cancelControl(); // Never retry a click, including one that opened a confirmation.
+                control.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+                boolean didClick = control.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                if (!didClick) {
+                    performGlobalAction(GLOBAL_ACTION_BACK);
+                    android.widget.Toast.makeText(this, "Android did not activate this control",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+                return;
+            }
+        }
+        main.postDelayed(activateRequestedControl, 100);
+    }
+
+    private AccessibilityNodeInfo exactDeveloperControl(AccessibilityNodeInfo root, String title) {
+        AccessibilityNodeInfo match = null;
+        for (AccessibilityNodeInfo label : root.findAccessibilityNodeInfosByText(title)) {
+            if (label.getText() == null || !title.equalsIgnoreCase(label.getText().toString())
+                    || !label.isVisibleToUser()) continue;
+            String id = label.getViewIdResourceName();
+            if (!"android:id/title".equals(id) && !"com.android.settings:id/reset_importance_button".equals(id))
+                continue;
+            AccessibilityNodeInfo row = label;
+            for (AccessibilityNodeInfo parent = row.getParent(); parent != null; parent = row.getParent()) {
+                if (parent.isScrollable() || "androidx.recyclerview.widget.RecyclerView".contentEquals(
+                        String.valueOf(parent.getClassName()))) break;
+                row = parent;
+            }
+            // A title outside the preference list (including the master switch) is never a target.
+            if (row.getParent() == null || !row.isEnabled()) continue;
+            AccessibilityNodeInfo toggle = checkableNode(row);
+            AccessibilityNodeInfo action = toggle == null ? label : toggle;
+            if (!action.isEnabled()) continue;
+            while (action != null && !action.isClickable() && !action.equals(row)) action = action.getParent();
+            if (action == null || !action.isClickable() || !action.isEnabled() || !action.isVisibleToUser()) continue;
+            if (match != null) return null;
+            match = action;
+        }
+        return match;
+    }
 
     static void setFullSettingsOpen(boolean open) {
         setSettingsOpen(open, open);
@@ -156,6 +238,16 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (settingsPackage == null) return;
         syncSession();
         int type = event.getEventType();
+        if (requestedControl != null && type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            String activity = String.valueOf(event.getClassName());
+            if (settingsPackage.contentEquals(String.valueOf(event.getPackageName()))
+                    && (activity.endsWith("$DevelopmentSettingsDashboardActivity")
+                    || activity.endsWith("$DevelopmentSettingsActivity"))) {
+                developerWindow = event.getWindowId();
+            } else if (developerWindow >= 0 && event.getWindowId() != developerWindow) {
+                cancelControl();
+            }
+        }
         if (fullSettingsOpen && type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
                 && settingsPackage.contentEquals(event.getPackageName() == null ? "" : event.getPackageName())
                 && event.getClassName() != null && homeActivities.contains(event.getClassName().toString())
@@ -606,6 +698,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     }
 
     private void clear() {
+        cancelControl();
         developerSetup.cancel();
         main.removeCallbacksAndMessages(null);
         handledKeys.clear();

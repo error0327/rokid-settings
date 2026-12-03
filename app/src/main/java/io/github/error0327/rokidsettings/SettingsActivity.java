@@ -49,6 +49,7 @@ public final class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        SettingsNavigationService.prepareControl(null);
         SettingsNavigationService.setFullSettingsOpen(false);
         reload();
     }
@@ -144,10 +145,24 @@ public final class SettingsActivity extends Activity {
         } else {
             Intent target = NativeSettings.shortcut(this, selected.target(), selected.key());
             if (target != null) {
+                if ("Developer option".equals(selected.parent()) && !selected.key().isEmpty()) {
+                    if (!SettingsNavigationService.isConnected()) {
+                        AlertDialog.Builder explanation = new AlertDialog.Builder(this).setTitle(selected.title())
+                                .setMessage("To activate this Android control with one tap, enable Settings touchpad navigation in Accessibility.")
+                                .setNegativeButton(android.R.string.cancel, null);
+                        Intent accessibility = NativeSettings.resolve(this, android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                        if (accessibility != null) explanation.setPositiveButton("Accessibility",
+                                (dialog, which) -> startActivity(accessibility));
+                        explanation.show();
+                        return;
+                    }
+                    SettingsNavigationService.prepareControl(selected.title());
+                }
                 try {
                     startActivity(target);
                     return;
                 } catch (ActivityNotFoundException | SecurityException ignored) {
+                    SettingsNavigationService.prepareControl(null);
                     // A firmware update or device policy can remove a previously resolvable page.
                 }
             }

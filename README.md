@@ -12,13 +12,15 @@ The app owns the main menu and one level of shortcuts. For example, **Connected 
 
 Choose **Developer option** just above **All Android settings** on the main menu. This shortcut lists the controls on the audited Rokid firmware in their original order, with a short explanation for each. Swipe once per control or use **Search settings** to find one by name.
 
-Tap **System Tracing** to open its Android page, or **Wireless debugging** to bring its row into view in Android’s Developer options. Android handles any changes and confirmations. Back returns to the selected shortcut. **System → Developer options** still opens the original Android menu directly.
+Tap **System Tracing** to open its Android page. With **Settings touchpad navigation** enabled, tapping an embedded control such as **USB debugging** activates its exact switch once. Android handles any confirmation it requires. If touchpad navigation is off, the app explains how to enable it before opening the control. Back returns to the selected shortcut. **System → Developer options** still opens the original Android menu directly.
 
 [Developer option on the glasses](docs/screenshots/developer-option.png)
 
+[One-tap control prompt when touchpad navigation is off](docs/screenshots/native-control-access.png)
+
 ### When touchpad Accessibility is needed
 
-The app handles swipes and taps on its main menu and first-level submenus. You can use both with **Settings touchpad navigation** turned off. When a shortcut opens an original Android page, Android handles the controls on that page.
+The app handles swipes and taps on its main menu and first-level submenus. You can browse both with **Settings touchpad navigation** turned off. Activating an embedded developer control inside Android requires the service. Shortcuts to dedicated Android pages work without it.
 
 Enable **Settings touchpad navigation** in Android Accessibility if you want to use the optional compact browser for the original Android menus. The service lets the browser read Android’s menu rows, highlight one row per swipe, and open the selected row with a tap.
 
