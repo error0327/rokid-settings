@@ -24,7 +24,9 @@ Swipe backward to raise the menu or forward to lower it. Tap to save, or
 double-tap to cancel.
 
 Swipe backward once from the first category to reach **Developer options**.
-Tap it to open Android's Developer options page. If Developer options is off,
+Tap it to open Android's Developer options page. Turn on **Settings touchpad
+navigation** to browse that page in the compact green view at your saved
+display position. If Developer options is off,
 use **Enable Developer options** in Settings shortcuts. With touchpad navigation
 enabled, setup scrolls through **About device** and taps the visible **Build
 number** row. Complete Android's confirmation if prompted. Setup opens

@@ -38,6 +38,7 @@ public final class SettingsNavigationService extends AccessibilityService {
     private static final int DISPLAY_POSITION = -1;
     private static final int DEVELOPER_OPTIONS = -2;
     private static boolean fullSettingsOpen;
+    private static boolean openedSettingsHome;
     private static SettingsNavigationService connectedService;
     private static DeveloperConsent developerConsent = DeveloperConsent.NONE;
     private static int sessionNumber;
@@ -72,8 +73,13 @@ public final class SettingsNavigationService extends AccessibilityService {
     private boolean launchingNativeItem;
 
     static void setFullSettingsOpen(boolean open) {
+        setSettingsOpen(open, open);
+    }
+
+    static void setSettingsOpen(boolean open, boolean fromHome) {
         if (open || fullSettingsOpen) sessionNumber++;
         fullSettingsOpen = open;
+        openedSettingsHome = fromHome;
     }
 
     static boolean isConnected() {
@@ -233,7 +239,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (bounds.width() < display.widthPixels * 0.9f || bounds.height() < display.heightPixels * 0.7f) {
             return null;
         }
-        if (homeWindow < 0) homeWindow = root.getWindowId();
+        if (openedSettingsHome && homeWindow < 0) homeWindow = root.getWindowId();
         screenTitle = title;
         return root;
     }

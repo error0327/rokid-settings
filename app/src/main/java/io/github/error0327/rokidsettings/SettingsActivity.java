@@ -171,7 +171,9 @@ public final class SettingsActivity extends Activity {
         if (intent == null) return false;
         returningFromAccessibility = !enabled && Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action);
         continueDeveloperSetup = needsDeveloperSetup && returningFromAccessibility;
-        SettingsNavigationService.setFullSettingsOpen(enabled && Settings.ACTION_SETTINGS.equals(action));
+        boolean opensHome = Settings.ACTION_SETTINGS.equals(action);
+        boolean opensDeveloperOptions = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS.equals(action);
+        SettingsNavigationService.setSettingsOpen(enabled && (opensHome || opensDeveloperOptions), opensHome);
         try {
             openingPage = true;
             if (continueDeveloperSetup) SettingsNavigationService.requestDeveloperSetupAfterConsent();
