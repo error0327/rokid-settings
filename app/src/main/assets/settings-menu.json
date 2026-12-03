@@ -101,6 +101,12 @@
       "target": "android.settings.DEVICE_INFO_SETTINGS"
     },
     {
+      "title": "Developer option",
+      "summary": "Debugging, networking, drawing and more",
+      "icon": "ic_settings_development",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+    },
+    {
       "title": "All Android settings",
       "target": "android.settings.SETTINGS"
     }
@@ -493,6 +499,605 @@
     {
       "title": "Developer options",
       "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+    }
+  ],
+  "Developer option": [
+    {
+      "title": "Use developer options",
+      "summary": "Open the Android master switch",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+    },
+    {
+      "title": "Memory",
+      "summary": "Inspect memory use by apps and services",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "memory"
+    },
+    {
+      "title": "Bug report",
+      "summary": "Collect a report for troubleshooting",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bugreport"
+    },
+    {
+      "title": "Desktop backup password",
+      "summary": "Manage the password for desktop backups",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "local_backup_password"
+    },
+    {
+      "title": "Stay awake",
+      "summary": "Screen will never sleep while charging",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "keep_screen_on"
+    },
+    {
+      "title": "Enable Bluetooth HCI snoop log",
+      "summary": "Capture Bluetooth controller traffic for diagnostics",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bt_hci_snoop_log"
+    },
+    {
+      "title": "OEM unlocking",
+      "summary": "Allow the bootloader to be unlocked",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "oem_unlock_enable"
+    },
+    {
+      "title": "Running services",
+      "summary": "View and control currently running services",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "running_apps"
+    },
+    {
+      "title": "Picture color mode",
+      "summary": "Use sRGB",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "picture_color_mode"
+    },
+    {
+      "title": "WebView implementation",
+      "summary": "Choose the provider for embedded web content",
+      "target": "android.settings.WEBVIEW_SETTINGS"
+    },
+    {
+      "title": "Automatic system updates",
+      "summary": "Apply updates when device restarts",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "ota_disable_automatic_update"
+    },
+    {
+      "title": "DSU Loader",
+      "summary": "Load a Dynamic System Update image",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "dsu_loader"
+    },
+    {
+      "title": "System UI demo mode",
+      "summary": "Configure the status bar for demos",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "demo_mode"
+    },
+    {
+      "title": "Quick settings developer tiles",
+      "summary": "Choose developer controls for Quick Settings",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "quick_settings_tiles"
+    },
+    {
+      "title": "USB debugging",
+      "summary": "Debug mode when USB is connected",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "enable_adb"
+    },
+    {
+      "title": "Revoke USB debugging authorizations",
+      "summary": "Review the option to forget trusted debugging computers",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "clear_adb_keys"
+    },
+    {
+      "title": "Wireless debugging",
+      "summary": "Debug mode when Wi‑Fi is connected",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "toggle_adb_wireless"
+    },
+    {
+      "title": "Disable adb authorization timeout",
+      "summary": "Disable automatic revocation of adb authorizations for systems that have not reconnected within the default (7 days) or user-configured (minimum 1 day) amount of time.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "adb_authorization_timeout"
+    },
+    {
+      "title": "Bug report shortcut",
+      "summary": "Show a button in the power menu for taking a bug report",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bugreport_in_power"
+    },
+    {
+      "title": "Enable view attribute inspection",
+      "summary": "Expose additional UI information to inspection tools",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "debug_view_attributes"
+    },
+    {
+      "title": "Select debug app",
+      "summary": "Choose the app Android should debug",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "debug_app"
+    },
+    {
+      "title": "Wait for debugger",
+      "summary": "Debugged application waits for debugger to attach before executing",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "wait_for_debugger"
+    },
+    {
+      "title": "Verify apps over USB",
+      "summary": "Check apps installed via ADB/ADT for harmful behavior.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "verify_apps_over_usb"
+    },
+    {
+      "title": "Verify bytecode of debuggable apps",
+      "summary": "Allow ART to verify bytecode for debuggable apps",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "art_verifier_for_debuggable"
+    },
+    {
+      "title": "Logger buffer sizes",
+      "summary": "Choose how much log history Android keeps",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "select_logd_size"
+    },
+    {
+      "title": "Feature flags",
+      "summary": "Review experimental Android features",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "feature_flags_dashboard"
+    },
+    {
+      "title": "Enable GPU debug layers",
+      "summary": "Allow loading GPU debug layers for debug apps",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "enable_gpu_debug_layers"
+    },
+    {
+      "title": "Graphics Driver Preferences",
+      "summary": "Modify graphics driver settings",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "graphics_driver_dashboard"
+    },
+    {
+      "title": "App Compatibility Changes",
+      "summary": "Toggle app compatibility changes",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "platform_compat_dashboard"
+    },
+    {
+      "title": "Show refresh rate",
+      "summary": "Show the current display refresh rate",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_refresh_rate"
+    },
+    {
+      "title": "Allow screen overlays on Settings",
+      "summary": "Allow apps that can display over other apps to overlay Settings screens",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "overlay_settings"
+    },
+    {
+      "title": "System Tracing",
+      "summary": "Record a performance trace",
+      "target": "com.android.traceur/.MainActivity"
+    },
+    {
+      "title": "Prefer 5G NR Mode",
+      "summary": "Choose the preferred 5G radio mode",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "prefer_5G_nr_mode"
+    },
+    {
+      "title": "Enable/Disable VoNR",
+      "summary": "Enable or disable VoNR",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "prefer_vonr_mode"
+    },
+    {
+      "title": "Wireless display certification",
+      "summary": "Show options for wireless display certification",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "wifi_display_certification"
+    },
+    {
+      "title": "Enable Wi‑Fi Coverage Extend Feature",
+      "summary": "Enable extending Wi‑Fi coverage using Hotspot",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "wifi_coverage_extend"
+    },
+    {
+      "title": "Enable Wi‑Fi Verbose Logging",
+      "summary": "Increase Wi‑Fi logging level, show per SSID RSSI in Wi‑Fi Picker",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "wifi_verbose_logging"
+    },
+    {
+      "title": "Wi‑Fi scan throttling",
+      "summary": "Reduces battery drain & improves network performance",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "wifi_scan_throttling"
+    },
+    {
+      "title": "Wi‑Fi non‑persistent MAC randomization",
+      "summary": "When this mode is enabled, this device’s MAC address may change each time it connects to a network that has MAC randomization enabled.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "wifi_enhanced_mac_randomization"
+    },
+    {
+      "title": "Mobile data always active",
+      "summary": "Always keep mobile data active, even when Wi‑Fi is active (for fast network switching).",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "mobile_data_always_on"
+    },
+    {
+      "title": "Tethering hardware acceleration",
+      "summary": "Use tethering hardware acceleration if available",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "tethering_hardware_offload"
+    },
+    {
+      "title": "Default USB configuration",
+      "summary": "Choose the default mode for a USB connection",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "default_usb_configuration"
+    },
+    {
+      "title": "Show Bluetooth devices without names",
+      "summary": "Bluetooth devices without names (MAC addresses only) will be displayed",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_show_devices_without_names"
+    },
+    {
+      "title": "Disable absolute volume",
+      "summary": "Disables the Bluetooth absolute volume feature in case of volume issues with remote devices such as unacceptably loud volume or lack of control.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_disable_absolute_volume"
+    },
+    {
+      "title": "Enable Gabeldorsche",
+      "summary": "Enables the Bluetooth Gabeldorsche feature stack.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_gabeldorsche_enable"
+    },
+    {
+      "title": "Disable Bluetooth A2DP hardware offload",
+      "summary": "Use software processing for Bluetooth audio",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_disable_a2dp_hw_offload"
+    },
+    {
+      "title": "Bluetooth AVRCP Version",
+      "summary": "Choose the Bluetooth media remote protocol version",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_select_avrcp_version"
+    },
+    {
+      "title": "Bluetooth MAP Version",
+      "summary": "Choose the Bluetooth message access protocol version",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_select_map_version"
+    },
+    {
+      "title": "HD audio",
+      "summary": "Control high-quality Bluetooth audio",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_hd_audio_settings"
+    },
+    {
+      "title": "Bluetooth Audio Codec",
+      "summary": "Choose the Bluetooth audio encoding format",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_audio_codec_settings"
+    },
+    {
+      "title": "Bluetooth Audio Sample Rate",
+      "summary": "Choose the Bluetooth audio sample rate",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_sample_rate_settings"
+    },
+    {
+      "title": "Bluetooth Audio Bits Per Sample",
+      "summary": "Choose the Bluetooth audio bit depth",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_bit_per_sample_settings"
+    },
+    {
+      "title": "Bluetooth Audio Channel Mode",
+      "summary": "Choose the Bluetooth audio channel layout",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_channel_mode_settings"
+    },
+    {
+      "title": "Bluetooth Audio LDAC Codec: Playback Quality",
+      "summary": "Adjust LDAC audio quality",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_a2dp_ldac_playback_quality"
+    },
+    {
+      "title": "Maximum connected Bluetooth audio devices",
+      "summary": "Limit simultaneous Bluetooth audio connections",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "bluetooth_max_connected_audio_devices"
+    },
+    {
+      "title": "Show taps",
+      "summary": "Show visual feedback for taps",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_touches"
+    },
+    {
+      "title": "Pointer location",
+      "summary": "Screen overlay showing current touch data",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "pointer_location"
+    },
+    {
+      "title": "Show surface updates",
+      "summary": "Flash entire window surfaces when they update",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_screen_updates"
+    },
+    {
+      "title": "Show layout bounds",
+      "summary": "Show clip bounds, margins, etc.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "debug_layout"
+    },
+    {
+      "title": "Force RTL layout direction",
+      "summary": "Force screen layout direction to RTL for all locales",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "force_rtl_layout_all_locales"
+    },
+    {
+      "title": "Window animation scale",
+      "summary": "Adjust window animation speed",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "window_animation_scale"
+    },
+    {
+      "title": "Transition animation scale",
+      "summary": "Adjust the speed of transitions between screens",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "transition_animation_scale"
+    },
+    {
+      "title": "Animator duration scale",
+      "summary": "Adjust the duration of app animations",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "animator_duration_scale"
+    },
+    {
+      "title": "Simulate secondary displays",
+      "summary": "Preview an additional display",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "overlay_display_devices"
+    },
+    {
+      "title": "Smallest width",
+      "summary": "Adjust the logical display width",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "density"
+    },
+    {
+      "title": "Show view updates",
+      "summary": "Flash views inside windows when drawn",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_hw_screen_updates"
+    },
+    {
+      "title": "Show hardware layers updates",
+      "summary": "Flash hardware layers green when they update",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_hw_layers_updates"
+    },
+    {
+      "title": "Debug GPU overdraw",
+      "summary": "Show areas drawn more than once",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "debug_hw_overdraw"
+    },
+    {
+      "title": "Debug non-rectangular clip operations",
+      "summary": "Visualize clipped drawing regions",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_non_rect_clip"
+    },
+    {
+      "title": "Override force-dark",
+      "summary": "Overrides the force-dark feature to be always-on",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "hwui_force_dark"
+    },
+    {
+      "title": "Allow window-level blurs",
+      "summary": "Control blur effects behind windows",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "enable_blurs_on_windows"
+    },
+    {
+      "title": "Force 4x MSAA",
+      "summary": "Enable 4x MSAA in OpenGL ES 2.0 apps",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "force_msaa"
+    },
+    {
+      "title": "Disable HW overlays",
+      "summary": "Always use GPU for screen compositing",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "disable_overlays"
+    },
+    {
+      "title": "Simulate color space",
+      "summary": "Preview different color perception modes",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "simulate_color_space"
+    },
+    {
+      "title": "Disable USB audio routing",
+      "summary": "Disable automatic routing to USB audio peripherals",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "usb_audio"
+    },
+    {
+      "title": "Media transcoding settings",
+      "summary": "Configure media format conversion",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "transcode_settings"
+    },
+    {
+      "title": "Strict mode enabled",
+      "summary": "Flash screen when apps do long operations on main thread",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "strict_mode"
+    },
+    {
+      "title": "Profile HWUI rendering",
+      "summary": "Inspect frame rendering times",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "track_frame_time"
+    },
+    {
+      "title": "Don’t keep activities",
+      "summary": "Destroy every activity as soon as the user leaves it",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "immediately_destroy_activities"
+    },
+    {
+      "title": "Background process limit",
+      "summary": "Limit the number of background processes",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "app_process_limit"
+    },
+    {
+      "title": "Background check",
+      "summary": "Review apps running in the background",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "background_check"
+    },
+    {
+      "title": "Always show crash dialog",
+      "summary": "Show dialog every time an app crashes",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_first_crash_dialog"
+    },
+    {
+      "title": "Show background ANRs",
+      "summary": "Display App Not Responding dialog for background apps",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_all_anrs"
+    },
+    {
+      "title": "Suspend execution for cached apps",
+      "summary": "Control whether cached apps are frozen",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "cached_apps_freezer"
+    },
+    {
+      "title": "Show notification channel warnings",
+      "summary": "Displays on-screen warning when an app posts a notification without a valid channel",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "show_notification_channel_warnings"
+    },
+    {
+      "title": "Reset notification importance",
+      "summary": "Restore the notification importance defaults",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "asst_importance_reset"
+    },
+    {
+      "title": "Standby apps",
+      "summary": "Inspect app standby buckets",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "inactive_apps"
+    },
+    {
+      "title": "Force allow apps on external",
+      "summary": "Makes any app eligible to be written to external storage, regardless of manifest values",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "force_allow_on_external"
+    },
+    {
+      "title": "Force activities to be resizable",
+      "summary": "Make all activities resizable for multi-window, regardless of manifest values.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "force_resizable_activities"
+    },
+    {
+      "title": "Enable freeform windows",
+      "summary": "Enable support for experimental freeform windows.",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "enable_freeform_support"
+    },
+    {
+      "title": "Force desktop mode",
+      "summary": "Force experimental desktop mode on secondary displays",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "force_desktop_mode_on_external_displays"
+    },
+    {
+      "title": "Enable non-resizable in multi window",
+      "summary": "Allows non-resizable apps to be in multi window",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "enable_non_resizable_multi_window"
+    },
+    {
+      "title": "Reset ShortcutManager rate-limiting",
+      "summary": "Reset limits on app shortcut updates",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "reset_shortcut_manager_throttling"
+    },
+    {
+      "title": "Logging level",
+      "summary": "Set the detail of Autofill logs",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "autofill_logging_level"
+    },
+    {
+      "title": "Max requests per session",
+      "summary": "Limit Autofill requests in one session",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "autofill_max_partitions"
+    },
+    {
+      "title": "Max visible datasets",
+      "summary": "Limit visible Autofill suggestions",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "autofill_visible_datasets"
+    },
+    {
+      "title": "Reset to default values",
+      "summary": "Restore the default Autofill developer settings",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "autofill_reset_developer_options"
+    },
+    {
+      "title": "Shared data",
+      "summary": "View and modify shared data",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "shared_data"
+    },
+    {
+      "title": "Select mock location app",
+      "summary": "Choose an app to supply test locations",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "mock_location_app"
+    },
+    {
+      "title": "Force full GNSS measurements",
+      "summary": "Track all GNSS constellations and frequencies with no duty cycling",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "enable_gnss_raw_meas_full_tracking"
     }
   ]
 }

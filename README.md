@@ -8,6 +8,14 @@ The app owns the main menu and one level of shortcuts. For example, **Connected 
 
 [Main menu on the glasses](docs/screenshots/settings-home.png) · [Connected devices submenu](docs/screenshots/settings-connected.png)
 
+### Browse Developer option
+
+Choose **Developer option** just above **All Android settings** on the main menu. This shortcut lists the controls on the audited Rokid firmware in their original order, with a short explanation for each. Swipe once per control or use **Search settings** to find one by name.
+
+Tap **System Tracing** to open its Android page, or **Wireless debugging** to bring its row into view in Android’s Developer options. Android handles any changes and confirmations. Back returns to the selected shortcut. **System → Developer options** still opens the original Android menu directly.
+
+[Developer option on the glasses](docs/screenshots/developer-option.png)
+
 ### When touchpad Accessibility is needed
 
 The app handles swipes and taps on its main menu and first-level submenus. You can use both with **Settings touchpad navigation** turned off. When a shortcut opens an original Android page, Android handles the controls on that page.

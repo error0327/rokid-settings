@@ -14,7 +14,7 @@ final class NativeSettings {
     static Intent shortcut(Context context, String target, String preferenceKey) {
         if (target.isEmpty()) return null;
         Intent intent;
-        if (target.startsWith("com.android.settings/")) {
+        if (target.startsWith("com.android.settings/") || target.equals("com.android.traceur/.MainActivity")) {
             intent = new Intent().setComponent(ComponentName.unflattenFromString(target));
             ResolveInfo info = context.getPackageManager().resolveActivity(intent, 0);
             if (info == null || !info.activityInfo.exported || (info.activityInfo.permission != null

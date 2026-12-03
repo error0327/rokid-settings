@@ -137,6 +137,10 @@ public final class SettingsActivity extends Activity {
             search();
         } else if (GlassesMenu.ROOT.equals(selected.parent()) && menu.hasPage(selected.title())) {
             enter(selected.title());
+        } else if ("Developer option".equals(selected.parent()) && !NativeSettings.developerOptionsEnabled(this)) {
+            new AlertDialog.Builder(this).setTitle(R.string.developer_options)
+                    .setMessage("To use these controls, open About phone and tap Build number seven times with the Hi Rokid remote.")
+                    .setPositiveButton(android.R.string.ok, null).show();
         } else {
             Intent target = NativeSettings.shortcut(this, selected.target(), selected.key());
             if (target != null) {
