@@ -54,7 +54,6 @@ public final class SettingsNavigationService extends AccessibilityService {
         refreshSelection();
     };
     private String settingsPackage;
-    private Intent developerOptions;
     private NavigationPanel panel;
     private AccessibilityNodeInfo selected;
     private String selectedLabel;
@@ -101,7 +100,6 @@ public final class SettingsNavigationService extends AccessibilityService {
                 PackageManager.MATCH_SYSTEM_ONLY | PackageManager.MATCH_DEFAULT_ONLY);
         settingsPackage = settings == null ? null : settings.activityInfo.packageName;
         connectedService = settingsPackage == null ? null : this;
-        developerOptions = NativeSettings.resolve(this, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
         homeActivities.clear();
         if (settings != null) {
             homeActivities.add(settings.activityInfo.name);
@@ -275,9 +273,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         if (pageScroll != null) return;
         List<Row> rows = rows(root);
         if (page.windowId() == homeWindow && positionAnchor == null && !rows.isEmpty()) {
-            int firstCategory = initialIndex(root, rows);
-            positionAnchor = rows.subList(0, firstCategory).stream()
-                    .filter(row -> isSearch(row.node())).findFirst().orElse(rows.get(firstCategory)).label();
+            positionAnchor = rows.get(initialIndex(root, rows)).label();
         }
         int current = indexOf(rows);
         if (current < 0 && !rows.isEmpty()) current = initialIndex(root, rows);
@@ -333,7 +329,7 @@ public final class SettingsNavigationService extends AccessibilityService {
         int positionIndex = positionIndex(rows);
         if ((direction < 0 && current == positionIndex)
                 || (direction > 0 && next == positionIndex)) {
-            shortcut = direction < 0 || developerOptions == null ? DISPLAY_POSITION : DEVELOPER_OPTIONS;
+            shortcut = direction < 0 ? DEVELOPER_OPTIONS : DISPLAY_POSITION;
             showRows(rows, positionIndex);
             return;
         }
@@ -356,7 +352,8 @@ public final class SettingsNavigationService extends AccessibilityService {
                 previewPosition = savedPosition;
                 editingPosition = true;
             } else {
-                if (!NativeSettings.developerOptionsEnabled(this)) {
+                Intent developerOptions = NativeSettings.resolve(this, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+                if (developerOptions == null) {
                     if (!beginDeveloperSetup(this)) showUnavailable();
                     return;
                 }
@@ -369,10 +366,10 @@ public final class SettingsNavigationService extends AccessibilityService {
                     return;
                 }
             }
-        } else if (direction < 0 && shortcut == DISPLAY_POSITION && developerOptions != null) {
-            shortcut = DEVELOPER_OPTIONS;
-        } else if (direction > 0 && shortcut == DEVELOPER_OPTIONS) {
+        } else if (direction < 0 && shortcut == DEVELOPER_OPTIONS) {
             shortcut = DISPLAY_POSITION;
+        } else if (direction > 0 && shortcut == DISPLAY_POSITION) {
+            shortcut = DEVELOPER_OPTIONS;
         } else if (direction > 0 || anchor > 0) {
             shortcut = NATIVE_ROW;
             if (direction < 0) anchor--;
@@ -474,11 +471,6 @@ public final class SettingsNavigationService extends AccessibilityService {
             if (rows.get(i).label().equals(positionAnchor)) return i;
         }
         return -1;
-    }
-
-    private static boolean isSearch(AccessibilityNodeInfo node) {
-        String id = node.getViewIdResourceName();
-        return id != null && id.contains("search");
     }
 
     private List<Row> rows(AccessibilityNodeInfo root) {
@@ -634,15 +626,14 @@ public final class SettingsNavigationService extends AccessibilityService {
             int anchor = positionIndex(rows);
             String previous = current > 0 ? rows.get(current - 1).title() : "";
             if (shortcut == DEVELOPER_OPTIONS) {
-                panel.show(title, previous, developerTitle, getString(R.string.developer_menu_summary),
-                        positionTitle, hint, savedPosition);
+                panel.show(title, positionTitle, developerTitle, getString(R.string.developer_menu_summary),
+                        rows.get(current).title(), hint, savedPosition);
             } else if (shortcut == DISPLAY_POSITION) {
-                String before = developerOptions == null ? previous : developerTitle;
-                panel.show(title, before, positionTitle, rows.get(current).title(), hint, savedPosition);
+                panel.show(title, previous, positionTitle, developerTitle, hint, savedPosition);
             } else {
-                String before = current == anchor ? positionTitle
+                String before = current == anchor ? developerTitle
                         : previous;
-                String after = current + 1 == anchor ? (developerOptions == null ? positionTitle : developerTitle)
+                String after = current + 1 == anchor ? positionTitle
                         : current + 1 < rows.size() ? rows.get(current + 1).title() : "";
                 Row row = rows.get(current);
                 String rowHint = row.node().isClickable() ? hint : getString(R.string.information_row_help);

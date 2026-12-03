@@ -45,6 +45,7 @@ final class NavigationPanel extends FrameLayout {
         this.handleKey = handleKey;
         this.releaseKeys = releaseKeys;
         setBackgroundColor(Color.BLACK);
+        setDefaultFocusHighlightEnabled(false);
         setFocusableInTouchMode(true);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
 

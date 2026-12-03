@@ -23,11 +23,12 @@ Swipe backward toward the start of the list and tap **Display position**.
 Swipe backward to raise the menu or forward to lower it. Tap to save, or
 double-tap to cancel.
 
-**Developer options** is also near the start of the list. Open it for
-**Wireless debugging** when exposed by the firmware. With touchpad navigation
-enabled, the shortcut scrolls through Android's **About device** screens
-and taps the visible **Build number** row if setup is needed. Complete Android's confirmation if
-prompted. The shortcut opens Accessibility first when the service is off.
+Swipe backward once from the first category to reach **Developer options**.
+Tap it to open Android's Developer options page. If Developer options is off,
+use **Enable Developer options** in Settings shortcuts. With touchpad navigation
+enabled, setup scrolls through **About device** and taps the visible **Build
+number** row. Complete Android's confirmation if prompted. Setup opens
+Accessibility first when the service is off.
 Turn on **Settings touchpad navigation** and choose **Allow**. Setup continues
 automatically after Android approves access.
 The app keeps no navigation history and has no network permission.

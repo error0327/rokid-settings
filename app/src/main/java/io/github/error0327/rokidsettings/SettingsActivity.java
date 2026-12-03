@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SettingsActivity extends Activity {
+    private static final String ENABLE_DEVELOPER_OPTIONS = "enable_developer_options";
     private static final List<Shortcut> SHORTCUTS = List.of(
             new Shortcut(R.string.display_position, null),
             new Shortcut(R.string.developer_options, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
             new Shortcut(R.string.accessibility, Settings.ACTION_ACCESSIBILITY_SETTINGS),
+            new Shortcut(R.string.enable_developer_options, ENABLE_DEVELOPER_OPTIONS),
             new Shortcut(R.string.wifi, Settings.ACTION_WIFI_SETTINGS),
             new Shortcut(R.string.bluetooth, Settings.ACTION_BLUETOOTH_SETTINGS),
             new Shortcut(R.string.display, Settings.ACTION_DISPLAY_SETTINGS),
@@ -44,6 +46,8 @@ public final class SettingsActivity extends Activity {
         showFullMenuOnResume = state == null;
         for (Shortcut shortcut : SHORTCUTS) {
             if (shortcut.action() == null || shortcut.label() == R.string.accessibility
+                    || shortcut.label() == R.string.developer_options
+                    || ENABLE_DEVELOPER_OPTIONS.equals(shortcut.action())
                     || NativeSettings.resolve(this, shortcut.action()) != null) {
                 available.add(shortcut);
             }
@@ -84,7 +88,7 @@ public final class SettingsActivity extends Activity {
         returningFromAccessibility = false;
         continueDeveloperSetup = false;
         if (resumeDeveloper && !developerStarted && SettingsNavigationService.isConnected()
-                && openPage(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) return;
+                && openPage(ENABLE_DEVELOPER_OPTIONS)) return;
         if (openMirror && SettingsNavigationService.isConnected() && openPage(Settings.ACTION_SETTINGS)) return;
         showMenu();
     }
@@ -150,8 +154,9 @@ public final class SettingsActivity extends Activity {
     }
 
     private boolean openPage(String action) {
-        boolean needsDeveloperSetup = Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS.equals(action)
-                && !NativeSettings.developerOptionsEnabled(this);
+        Intent intent = ENABLE_DEVELOPER_OPTIONS.equals(action) ? null : NativeSettings.resolve(this, action);
+        boolean needsDeveloperSetup = ENABLE_DEVELOPER_OPTIONS.equals(action)
+                || (Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS.equals(action) && intent == null);
         boolean enabled = SettingsNavigationService.isConnected();
         if (needsDeveloperSetup && SettingsNavigationService.startDeveloperSetup(this)) {
             openingPage = true;
@@ -159,8 +164,8 @@ public final class SettingsActivity extends Activity {
         }
         if (needsDeveloperSetup) {
             action = enabled ? Settings.ACTION_DEVICE_INFO_SETTINGS : Settings.ACTION_ACCESSIBILITY_SETTINGS;
+            intent = NativeSettings.resolve(this, action);
         }
-        Intent intent = NativeSettings.resolve(this, action);
         if (intent == null && needsDeveloperSetup && !enabled) {
             action = Settings.ACTION_DEVICE_INFO_SETTINGS;
             intent = NativeSettings.resolve(this, action);
