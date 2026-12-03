@@ -154,9 +154,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private boolean openPage(String action) {
-        Intent intent = ENABLE_DEVELOPER_OPTIONS.equals(action) ? null : NativeSettings.resolve(this, action);
-        boolean needsDeveloperSetup = ENABLE_DEVELOPER_OPTIONS.equals(action)
-                || (Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS.equals(action) && intent == null);
+        boolean needsDeveloperSetup = ENABLE_DEVELOPER_OPTIONS.equals(action);
         boolean enabled = SettingsNavigationService.isConnected();
         if (needsDeveloperSetup && SettingsNavigationService.startDeveloperSetup(this)) {
             openingPage = true;
@@ -164,8 +162,8 @@ public final class SettingsActivity extends Activity {
         }
         if (needsDeveloperSetup) {
             action = enabled ? Settings.ACTION_DEVICE_INFO_SETTINGS : Settings.ACTION_ACCESSIBILITY_SETTINGS;
-            intent = NativeSettings.resolve(this, action);
         }
+        Intent intent = NativeSettings.resolve(this, action);
         if (intent == null && needsDeveloperSetup && !enabled) {
             action = Settings.ACTION_DEVICE_INFO_SETTINGS;
             intent = NativeSettings.resolve(this, action);

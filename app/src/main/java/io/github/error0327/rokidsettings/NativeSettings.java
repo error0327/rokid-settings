@@ -21,7 +21,8 @@ final class NativeSettings {
             flags |= PackageManager.MATCH_DEFAULT_ONLY;
         }
         ResolveInfo info = context.getPackageManager().resolveActivity(intent, flags);
-        if (info == null || !info.activityInfo.exported || !info.activityInfo.enabled) return null;
+        // Resolution already accounts for components enabled through a per-user override.
+        if (info == null || !info.activityInfo.exported) return null;
         return intent.setClassName(info.activityInfo.packageName, info.activityInfo.name);
     }
 }

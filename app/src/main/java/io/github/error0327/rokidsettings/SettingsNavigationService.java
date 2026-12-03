@@ -354,7 +354,7 @@ public final class SettingsNavigationService extends AccessibilityService {
             } else {
                 Intent developerOptions = NativeSettings.resolve(this, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
                 if (developerOptions == null) {
-                    if (!beginDeveloperSetup(this)) showUnavailable();
+                    showUnavailable();
                     return;
                 }
                 try {
