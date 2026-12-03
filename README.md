@@ -8,9 +8,24 @@ The app owns the main menu and one level of shortcuts. For example, **Connected 
 
 [Main menu on the glasses](docs/screenshots/settings-home.png) · [Connected devices submenu](docs/screenshots/settings-connected.png)
 
+### When touchpad Accessibility is needed
+
+The app handles swipes and taps on its main menu and first-level submenus. You can use both with **Settings touchpad navigation** turned off. When a shortcut opens an original Android page, Android handles the controls on that page.
+
+Enable **Settings touchpad navigation** in Android Accessibility if you want to use the optional compact browser for the original Android menus. The service lets the browser read Android’s menu rows, highlight one row per swipe, and open the selected row with a tap.
+
+### Enable Developer options with the HiRocket remote
+
+You can use the HiRocket remote for these steps even with touchpad Accessibility turned off.
+
+1. On your phone, open **HiRocket** and open the remote control for your glasses.
+2. Use the remote to open **Settings → About phone** on the glasses. This opens Android’s device information page.
+3. Scroll to **Build number**. Use the remote to click that row **seven times**. If Android asks for your device PIN, enter it on the device to finish.
+4. Go back to the main **Settings** menu on the glasses and open **System → Developer options**. You’ll find **Wireless debugging** there.
+
 ### Display position and optional tools
 
-Tap the Settings heading or hold the selected row to open **Settings setup**. Under **Display position**, swipe to raise or lower the panel, then tap to save. Setup also contains the optional Accessibility-based browser and guided Developer options setup. The main menu and its shortcuts work with Accessibility off.
+Tap the Settings heading or hold the selected row to open **Settings setup**. Under **Display position**, swipe to raise or lower the panel, then tap to save. Setup also contains the optional Accessibility-based browser and guided Developer options setup.
 
 ### Build
 
