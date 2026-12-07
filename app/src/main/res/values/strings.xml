@@ -53,6 +53,7 @@
     <string name="accessibility">Accessibility</string>
     <string name="developer_options">Developer options</string>
     <string name="enable_developer_options">Enable Developer options</string>
+    <string name="developer_options_remote_help">1. Open All Android settings.\n\n2. Use the Hi Rokid remote to search Android Settings for Build number and open the result.\n\n3. Switch the remote to Mouse mode and click the Build number row seven times.</string>
     <string name="developer_options_hint">Tap to find Wireless debugging</string>
     <string name="developer_menu_summary">Wireless debugging and USB debugging</string>
     <string name="developer_build_number_help">Tap Build number seven times to enable Developer options.</string>

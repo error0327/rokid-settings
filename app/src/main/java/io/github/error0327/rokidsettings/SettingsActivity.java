@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SettingsActivity extends Activity {
+    private static final String DEVELOPER_MENU = "Developer option";
+
     private final SwipeGate swipes = new SwipeGate();
     private final ArrayList<String> history = new ArrayList<>();
     private final ArrayList<Integer> selections = new ArrayList<>();
@@ -143,14 +145,15 @@ public final class SettingsActivity extends Activity {
             search();
         } else if (GlassesMenu.ROOT.equals(selected.parent()) && menu.hasPage(selected.title())) {
             enter(selected.title());
-        } else if ("Developer option".equals(selected.parent()) && !NativeSettings.developerOptionsEnabled(this)) {
-            new AlertDialog.Builder(this).setTitle(R.string.developer_options)
-                    .setMessage("To use these controls, open About phone and tap Build number seven times with the Hi Rokid remote.")
-                    .setPositiveButton(android.R.string.ok, null).show();
+            if (DEVELOPER_MENU.equals(selected.title()) && !NativeSettings.developerOptionsEnabled(this)) {
+                showDeveloperOptionsHelp();
+            }
+        } else if (DEVELOPER_MENU.equals(selected.parent()) && !NativeSettings.developerOptionsEnabled(this)) {
+            showDeveloperOptionsHelp();
         } else {
             Intent target = NativeSettings.shortcut(this, selected.target(), selected.key());
             if (target != null) {
-                if ("Developer option".equals(selected.parent()) && !selected.key().isEmpty()) {
+                if (DEVELOPER_MENU.equals(selected.parent()) && !selected.key().isEmpty()) {
                     if (!SettingsNavigationService.isConnected()) {
                         AlertDialog.Builder explanation = new AlertDialog.Builder(this).setTitle(selected.title())
                                 .setMessage("To activate this Android control with one tap, enable Settings touchpad navigation in Accessibility.")
@@ -173,6 +176,14 @@ public final class SettingsActivity extends Activity {
             }
             showNativeFallback(selected);
         }
+    }
+
+    private void showDeveloperOptionsHelp() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.enable_developer_options)
+                .setMessage(R.string.developer_options_remote_help)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void showNativeFallback(GlassesMenu.Row row) {
