@@ -21,7 +21,7 @@ android {
 
     applicationVariants.configureEach {
         outputs.configureEach {
-            outputFileName = 'Settings.apk'
+            outputFileName = 'Advance Settings.apk'
         }
     }
 }

@@ -226,6 +226,7 @@ public final class SettingsActivity extends Activity {
     private void render() {
         String hint = getString(unavailable ? R.string.control_unavailable : R.string.navigation_help);
         NavigationPanel.Item current = rows.isEmpty() ? new NavigationPanel.Item("No matching settings") : item(index);
-        panel.show(page, item(index - 1), current, item(index + 1), hint, NavigationPanel.loadPosition(this));
+        String heading = GlassesMenu.ROOT.equals(page) ? getString(R.string.app_name) : page;
+        panel.show(heading, item(index - 1), current, item(index + 1), hint, NavigationPanel.loadPosition(this));
     }
 }

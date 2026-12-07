@@ -1,4 +1,4 @@
-# Settings for Rokid AI Glasses
+# Advance Settings for Rokid AI Glasses
 
 Open the gear to start at **Network & internet**. Swipe once to select the next or previous row, tap to open it, and use Back to return to the same selection. Swipe back from the first category to reach **Search settings**. The last row, **All Android settings**, opens the original Android homepage.
 
@@ -29,14 +29,14 @@ Enable **Settings touchpad navigation** in Android Accessibility if you want to 
 You can use the Hi Rokid remote for these steps even with touchpad Accessibility turned off.
 
 1. On your phone, open **Hi Rokid** and open the remote control for your glasses.
-2. Use the remote to open **Settings → About phone** on the glasses. This opens Android’s device information page.
+2. Use the remote to open **Advance Settings → About phone** on the glasses. This opens Android’s device information page.
 3. Scroll to **Build number**. Use the remote to click that row **seven times**. If Android asks for your device PIN, enter it on the device to finish.
-4. Go back to the main **Settings** menu on the glasses and open **System → Developer options**. You’ll find **Wireless debugging** there.
+4. Go back to the main **Advance Settings** menu on the glasses and open **System → Developer options**. You’ll find **Wireless debugging** there.
 
 ### Display position and optional tools
 
-Tap the Settings heading or hold the selected row to open **Settings setup**. Under **Display position**, swipe to raise or lower the panel, then tap to save. Setup also contains the optional Accessibility-based browser and guided Developer options setup.
+Tap the **Advance Settings** heading or hold the selected row to open **Settings setup**. Under **Display position**, swipe to raise or lower the panel, then tap to save. Setup also contains the optional Accessibility-based browser and guided Developer options setup.
 
 ### Build
 
-Use JDK 17 and Android SDK 35. On Windows, run `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug`. The installable file is `app/build/outputs/apk/debug/Settings.apk`.
+Use JDK 17 and Android SDK 35. On Windows, run `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug`. The installable file is `app/build/outputs/apk/debug/Advance Settings.apk`.

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Settings</string>
+    <string name="app_name">Advance Settings</string>
     <string name="service_name">Settings touchpad navigation</string>
     <string name="service_summary">Move one option per swipe in Android Settings</string>
     <string name="service_description">Reads Android Settings so you can swipe through its options and open the original pages. When requested, it scrolls and taps Build number on the Android screen to set up Developer options. The service keeps no history.</string>
