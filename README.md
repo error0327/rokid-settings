@@ -1,6 +1,6 @@
 # Advance Settings for Rokid AI Glasses
 
-Open the gear to start at **Network & internet**. Swipe once to select the next or previous row, tap to open it, and use Back to return to the same selection. Swipe back from the first category to reach **Search settings**. The last row, **All Android settings**, opens the original Android homepage.
+Open the gear to start at **Network & internet**. Swipe once to select the next or previous row, tap to open it, and use Back to return to the same selection. Swipe backward from **Search settings** to wrap to **All Android settings**, or forward from **All Android settings** to wrap to **Search settings**. Tap **All Android settings** to open the original Android homepage.
 
 The home screen follows the 17 categories observed on the Rokid glasses. The app loads category icons from the installed system Settings package and uses local alternatives when the firmware has different artwork. Battery percentage, available storage, location status, and device name come from the device.
 

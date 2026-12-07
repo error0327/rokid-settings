@@ -122,9 +122,17 @@ public final class SettingsActivity extends Activity {
     }
 
     private void step(int direction) {
-        index = Math.max(0, Math.min(rows.size() - 1, index + direction));
+        int next = menuIndex(index + direction);
+        index = Math.max(0, Math.min(rows.size() - 1, next));
         unavailable = false;
         render();
+    }
+
+    private int menuIndex(int index) {
+        if (GlassesMenu.ROOT.equals(page) && !rows.isEmpty()) {
+            return Math.floorMod(index, rows.size());
+        }
+        return index;
     }
 
     private void openSetup() {
@@ -217,6 +225,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private NavigationPanel.Item item(int at) {
+        at = menuIndex(at);
         if (at < 0 || at >= rows.size()) return new NavigationPanel.Item("");
         GlassesMenu.Row row = rows.get(at);
         return new NavigationPanel.Item(row.title(), menu.summary(this, row),
