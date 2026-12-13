@@ -22,17 +22,25 @@ The app owns the main menu and one level of shortcuts. For example, **Connected 
 
 Choose **Developer option** just above **All Android settings** on the main menu. This shortcut lists the controls on the audited Rokid firmware in their original order, with a short explanation for each. Swipe once per control or use **Search settings** to find one by name.
 
-Tap **System Tracing** to open its Android page. With **Settings touchpad navigation** enabled, tapping an embedded control such as **USB debugging** activates its exact switch once. Android handles any confirmation it requires. If touchpad navigation is off, the app explains how to enable it before opening the control. Back returns to the selected shortcut. **System → Developer options** still opens the original Android menu directly.
+Tap **System Tracing** to open its Android page. With **Settings touchpad navigation** enabled, tapping an embedded control such as **Wireless debugging** activates its row or switch once. Android handles any confirmation it requires. If touchpad navigation is unavailable, choose **Accessibility** to set it up or **Show row** to use the control manually. Back returns to the selected shortcut. **System → Developer options** still opens the original Android menu directly.
 
 [Developer option on the glasses](docs/screenshots/developer-option.png)
-
-[One-tap control prompt when touchpad navigation is off](docs/screenshots/native-control-access.png)
 
 ### When touchpad Accessibility is needed
 
 The app handles swipes and taps on its main menu and first-level submenus. You can browse both with **Settings touchpad navigation** turned off. Activating an embedded developer control inside Android requires the service. Shortcuts to dedicated Android pages work without it.
 
 Enable **Settings touchpad navigation** in Android Accessibility if you want to use the optional compact browser for the original Android menus. The service lets the browser read Android’s menu rows, highlight one row per swipe, and open the selected row with a tap.
+
+### Optional recovery after a force-stop
+
+Android can remove the service from Accessibility when the glasses force-stop the app. From version 0.7.2, owners who have already enabled touchpad navigation can allow automatic recovery with a one-time ADB grant. **WRITE_SECURE_SETTINGS gives the app broad access to system settings.** Only grant it to a build you trust. Replace `SERIAL` and `OWNER_ID` with the verified glasses serial and numeric owner user ID.
+
+```sh
+adb -s SERIAL shell pm grant --user OWNER_ID io.github.error0327.rokidsettings android.permission.WRITE_SECURE_SETTINGS
+```
+
+When you select a shortcut that needs touchpad navigation, Advance Settings restores its own previously connected service and waits for Android to connect it. It leaves other services in the list. Moving to another row or leaving the app cancels the pending action. Switching the service off normally in Accessibility stops recovery until you enable it again. To remove the grant, run the same command with `revoke` in place of `grant`.
 
 ### Enable wireless debugging with the Hi Rokid remote
 

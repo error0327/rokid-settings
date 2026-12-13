@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">Advance Settings</string>
     <string name="service_name">Settings touchpad navigation</string>
+    <string name="touchpad_disconnected">Settings touchpad navigation is on, but Android has not connected it. Try again or open the row manually.</string>
+    <string name="touchpad_needed">Enable Settings touchpad navigation for one-tap controls, or open the row and use the switch yourself.</string>
+    <string name="show_row">Show row</string>
     <string name="service_summary">Move one option per swipe in Android Settings</string>
     <string name="service_description">Reads Android Settings so you can swipe through its options and open the original pages. When requested, it scrolls and taps Build number on the Android screen to set up Developer options. The service keeps no history.</string>
     <string name="shortcuts_title">Settings shortcuts</string>

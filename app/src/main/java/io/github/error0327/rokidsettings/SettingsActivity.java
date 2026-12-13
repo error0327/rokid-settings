@@ -19,6 +19,7 @@ public final class SettingsActivity extends Activity {
     private final ArrayList<Integer> selections = new ArrayList<>();
     private GlassesMenu menu;
     private NavigationPanel panel;
+    private TouchpadAccess touchpad;
     private List<GlassesMenu.Row> rows;
     private String page = GlassesMenu.ROOT;
     private String query = "";
@@ -42,6 +43,7 @@ public final class SettingsActivity extends Activity {
             selecting = false;
             swipes.reset();
         });
+        touchpad = new TouchpadAccess(panel);
         panel.setMenuActions(() -> step(-1), this::activate, () -> step(1));
         panel.setSetupAction(this::openSetup);
         setContentView(panel);
@@ -54,6 +56,12 @@ public final class SettingsActivity extends Activity {
         SettingsNavigationService.prepareControl(null);
         SettingsNavigationService.setFullSettingsOpen(false);
         reload();
+    }
+
+    @Override
+    protected void onPause() {
+        touchpad.cancel();
+        super.onPause();
     }
 
     @Override
@@ -83,6 +91,7 @@ public final class SettingsActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        touchpad.cancel();
         if (history.isEmpty()) {
             super.onBackPressed();
             return;
@@ -124,6 +133,7 @@ public final class SettingsActivity extends Activity {
     }
 
     private void step(int direction) {
+        touchpad.cancel();
         int next = index + direction;
         if (GlassesMenu.ROOT.equals(page) && !rows.isEmpty()) {
             index = Math.floorMod(next, rows.size());
@@ -152,30 +162,41 @@ public final class SettingsActivity extends Activity {
             showDeveloperOptionsHelp();
         } else {
             Intent target = NativeSettings.shortcut(this, selected.target(), selected.key());
-            if (target != null) {
-                if (DEVELOPER_MENU.equals(selected.parent()) && !selected.key().isEmpty()) {
+            if (target == null) {
+                showNativeFallback(selected);
+            } else if (DEVELOPER_MENU.equals(selected.parent()) && !selected.key().isEmpty()) {
+                touchpad.afterConnectionAttempt(() -> {
                     if (!SettingsNavigationService.isConnected()) {
-                        AlertDialog.Builder explanation = new AlertDialog.Builder(this).setTitle(selected.title())
-                                .setMessage("To activate this Android control with one tap, enable Settings touchpad navigation in Accessibility.")
-                                .setNegativeButton(android.R.string.cancel, null);
-                        Intent accessibility = NativeSettings.resolve(this, android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                        if (accessibility != null) explanation.setPositiveButton("Accessibility",
-                                (dialog, which) -> startActivity(accessibility));
-                        explanation.show();
+                        showTouchpadHelp(selected, target);
                         return;
                     }
                     SettingsNavigationService.prepareControl(selected.title());
-                }
-                try {
-                    startActivity(target);
-                    return;
-                } catch (ActivityNotFoundException | SecurityException ignored) {
-                    SettingsNavigationService.prepareControl(null);
-                    // A firmware update or device policy can remove a previously resolvable page.
-                }
+                    openShortcut(selected, target);
+                });
+            } else {
+                openShortcut(selected, target);
             }
+        }
+    }
+
+    private void openShortcut(GlassesMenu.Row selected, Intent target) {
+        try {
+            startActivity(target);
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+            SettingsNavigationService.prepareControl(null);
             showNativeFallback(selected);
         }
+    }
+
+    private void showTouchpadHelp(GlassesMenu.Row selected, Intent target) {
+        AlertDialog.Builder explanation = new AlertDialog.Builder(this).setTitle(selected.title())
+                .setMessage(TouchpadAccess.isEnabled(this) ? R.string.touchpad_disconnected : R.string.touchpad_needed)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setNeutralButton(R.string.show_row, (dialog, which) -> openShortcut(selected, target));
+        Intent accessibility = NativeSettings.touchpadSettings(this);
+        if (accessibility != null) explanation.setPositiveButton(R.string.accessibility,
+                (dialog, which) -> openShortcut(selected, accessibility));
+        explanation.show();
     }
 
     private void showDeveloperOptionsHelp() {

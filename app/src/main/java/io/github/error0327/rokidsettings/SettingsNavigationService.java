@@ -182,6 +182,7 @@ public final class SettingsNavigationService extends AccessibilityService {
                 PackageManager.MATCH_SYSTEM_ONLY | PackageManager.MATCH_DEFAULT_ONLY);
         settingsPackage = settings == null ? null : settings.activityInfo.packageName;
         connectedService = settingsPackage == null ? null : this;
+        if (connectedService == this) TouchpadAccess.rememberConnection(this, true);
         homeActivities.clear();
         if (settings != null) {
             homeActivities.add(settings.activityInfo.name);
@@ -276,6 +277,8 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     @Override
     public boolean onUnbind(Intent intent) {
+        // A normal switch-off unbinds us. A force-stop kills the process first.
+        if (!TouchpadAccess.isEnabled(this)) TouchpadAccess.rememberConnection(this, false);
         if (connectedService == this) connectedService = null;
         clear();
         return super.onUnbind(intent);

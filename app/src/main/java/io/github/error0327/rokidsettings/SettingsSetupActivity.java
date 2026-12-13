@@ -15,6 +15,7 @@ public final class SettingsSetupActivity extends Activity {
     private final List<Entry> available = SettingsCatalog.ROOT;
     private final SwipeGate swipes = new SwipeGate();
     private NavigationPanel panel;
+    private TouchpadAccess touchpad;
     private int selection;
     private int position;
     private int previewPosition;
@@ -38,6 +39,7 @@ public final class SettingsSetupActivity extends Activity {
         }
         position = NavigationPanel.loadPosition(this);
         panel = new NavigationPanel(this, this::handleKey, swipes::reset);
+        touchpad = new TouchpadAccess(panel);
         panel.setMenuActions(() -> step(-1), this::activate, () -> step(1));
         setContentView(panel);
         panel.requestFocus();
@@ -62,6 +64,12 @@ public final class SettingsSetupActivity extends Activity {
         if (openMirror && SettingsNavigationService.isConnected()
                 && openPage(Settings.ACTION_SETTINGS, Destination.COMPACT)) return;
         showMenu();
+    }
+
+    @Override
+    protected void onPause() {
+        touchpad.cancel();
+        super.onPause();
     }
 
     @Override
@@ -118,6 +126,7 @@ public final class SettingsSetupActivity extends Activity {
 
     private void step(int direction) {
         if (openingPage) return;
+        touchpad.cancel();
         unavailable = false;
         if (editingPosition) {
             previewPosition = NavigationPanel.clampPosition(previewPosition + direction);
@@ -138,16 +147,25 @@ public final class SettingsSetupActivity extends Activity {
             if (shortcut.destination() == Destination.POSITION) {
                 previewPosition = position;
                 editingPosition = true;
-            } else if (shortcut.destination() == Destination.SETUP_NAVIGATION) {
-                if (SettingsNavigationService.isConnected()) {
-                    unavailable = !openPage(Settings.ACTION_SETTINGS, Destination.COMPACT);
-                } else {
-                    continueFullBrowse = openPage(shortcut.action(), Destination.ORIGINAL);
-                    unavailable = !continueFullBrowse;
-                }
+            } else if (shortcut.destination() == Destination.SETUP_NAVIGATION
+                    || shortcut.destination() == Destination.ENABLE_DEVELOPER) {
+                touchpad.afterConnectionAttempt(() -> openTool(shortcut));
+                return;
             } else {
                 unavailable = !openPage(shortcut.action(), shortcut.destination());
             }
+        }
+        showMenu();
+    }
+
+    private void openTool(Entry shortcut) {
+        if (shortcut.destination() == Destination.ENABLE_DEVELOPER) {
+            unavailable = !openPage(shortcut.action(), shortcut.destination());
+        } else if (SettingsNavigationService.isConnected()) {
+            unavailable = !openPage(Settings.ACTION_SETTINGS, Destination.COMPACT);
+        } else {
+            continueFullBrowse = openPage(shortcut.action(), Destination.ORIGINAL);
+            unavailable = !continueFullBrowse;
         }
         showMenu();
     }
@@ -162,7 +180,8 @@ public final class SettingsSetupActivity extends Activity {
         if (needsDeveloperSetup) {
             action = enabled ? Settings.ACTION_DEVICE_INFO_SETTINGS : Settings.ACTION_ACCESSIBILITY_SETTINGS;
         }
-        Intent intent = NativeSettings.resolve(this, action);
+        Intent intent = Settings.ACTION_ACCESSIBILITY_SETTINGS.equals(action)
+                ? NativeSettings.touchpadSettings(this) : NativeSettings.resolve(this, action);
         if (intent == null && needsDeveloperSetup && !enabled) {
             action = Settings.ACTION_DEVICE_INFO_SETTINGS;
             intent = NativeSettings.resolve(this, action);
@@ -204,7 +223,7 @@ public final class SettingsSetupActivity extends Activity {
         Entry selected = available.get(selection);
         int currentLabel = selected.label();
         int hint = unavailable ? R.string.control_unavailable
-                : currentLabel == R.string.touchpad_navigation_access && !SettingsNavigationService.isConnected()
+                : currentLabel == R.string.touchpad_navigation_access && !TouchpadAccess.available(this)
                 ? R.string.mirror_setup_hint
                 : currentLabel == R.string.developer_options ? R.string.developer_options_hint
                 : R.string.navigation_help;
@@ -217,7 +236,7 @@ public final class SettingsSetupActivity extends Activity {
         if (index < 0 || index >= available.size()) return "";
         int label = available.get(index).label();
         return getString(label == R.string.touchpad_navigation_access
-                && SettingsNavigationService.isConnected() ? R.string.open_compact_settings : label);
+                && TouchpadAccess.available(this) ? R.string.open_compact_settings : label);
     }
 
 }

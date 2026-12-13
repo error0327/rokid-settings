@@ -38,6 +38,11 @@ final class NativeSettings {
                 Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0;
     }
 
+    static Intent touchpadSettings(Context context) {
+        return shortcut(context, Settings.ACTION_ACCESSIBILITY_SETTINGS,
+                new ComponentName(context, SettingsNavigationService.class).flattenToString());
+    }
+
     static Intent resolve(Context context, String action) {
         Intent intent = new Intent(action);
         int flags = PackageManager.MATCH_SYSTEM_ONLY;
