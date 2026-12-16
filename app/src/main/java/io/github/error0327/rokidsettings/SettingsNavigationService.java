@@ -36,7 +36,31 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     private static boolean fullSettingsOpen;
     private static boolean openedSettingsHome;
-    private static SettingsNavigationService connectedService;
+    private static volatile SettingsNavigationService connectedService;
+    private volatile RingPointer pointer;
+
+    static RingPointer activePointer() {
+        SettingsNavigationService service = connectedService;
+        return service == null ? null : service.pointer;
+    }
+
+    static String mouseStatus() {
+        if (connectedService == null) return "Enable touchpad Accessibility";
+        return connectedService.pointer == null ? "Off" : connectedService.pointer.status;
+    }
+
+    static void updateMouse() {
+        SettingsNavigationService service = connectedService;
+        if (service == null) return;
+        if (!new MouseSettings(service).enabled()) service.stopMouse();
+        else if (service.pointer == null) service.pointer = new RingPointer(service);
+        else service.pointer.resize();
+    }
+
+    private void stopMouse() {
+        if (pointer != null) pointer.stop();
+        pointer = null;
+    }
     private static DeveloperConsent developerConsent = DeveloperConsent.NONE;
     private static int sessionNumber;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -182,6 +206,7 @@ public final class SettingsNavigationService extends AccessibilityService {
                 PackageManager.MATCH_SYSTEM_ONLY | PackageManager.MATCH_DEFAULT_ONLY);
         settingsPackage = settings == null ? null : settings.activityInfo.packageName;
         connectedService = settingsPackage == null ? null : this;
+        updateMouse();
         if (connectedService == this) TouchpadAccess.rememberConnection(this, true);
         homeActivities.clear();
         if (settings != null) {
@@ -270,6 +295,7 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        stopMouse();
         if (connectedService == this) connectedService = null;
         clear();
         super.onDestroy();
@@ -277,6 +303,7 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     @Override
     public boolean onUnbind(Intent intent) {
+        stopMouse();
         // A normal switch-off unbinds us. A force-stop kills the process first.
         if (!TouchpadAccess.isEnabled(this)) TouchpadAccess.rememberConnection(this, false);
         if (connectedService == this) connectedService = null;

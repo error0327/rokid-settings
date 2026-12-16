@@ -18,6 +18,8 @@ public final class SettingsActivity extends Activity {
     private final ArrayList<String> history = new ArrayList<>();
     private final ArrayList<Integer> selections = new ArrayList<>();
     private GlassesMenu menu;
+    private MouseSettings mouse;
+    private final Runnable refreshMouse = this::render;
     private NavigationPanel panel;
     private TouchpadAccess touchpad;
     private List<GlassesMenu.Row> rows;
@@ -32,6 +34,7 @@ public final class SettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         menu = new GlassesMenu(this);
+        mouse = new MouseSettings(this);
         if (state != null && state.containsKey("page")) {
             page = state.getString("page", GlassesMenu.ROOT);
             query = state.getString("query", "");
@@ -60,6 +63,7 @@ public final class SettingsActivity extends Activity {
 
     @Override
     protected void onPause() {
+        panel.removeCallbacks(refreshMouse);
         touchpad.cancel();
         super.onPause();
     }
@@ -153,6 +157,22 @@ public final class SettingsActivity extends Activity {
         GlassesMenu.Row selected = rows.get(index);
         if (GlassesMenu.SEARCH.equals(selected.title())) {
             search();
+        } else if (MouseSettings.owns(selected)) {
+            if (MouseSettings.INVERT.equals(selected.title())) {
+                enter(MouseSettings.INVERT);
+            } else {
+                mouse.change(selected.key());
+                render();
+                if ("enabled".equals(selected.key()) && mouse.enabled()) {
+                    touchpad.afterConnectionAttempt(() -> {
+                        if (!SettingsNavigationService.isConnected()) {
+                            Intent setup = NativeSettings.touchpadSettings(this);
+                            if (setup != null) openShortcut(selected, setup);
+                        }
+                        render();
+                    });
+                }
+            }
         } else if (GlassesMenu.ROOT.equals(selected.parent()) && menu.hasPage(selected.title())) {
             enter(selected.title());
             if (DEVELOPER_MENU.equals(selected.title()) && !NativeSettings.developerOptionsEnabled(this)) {
@@ -256,11 +276,15 @@ public final class SettingsActivity extends Activity {
     private NavigationPanel.Item item(int at) {
         if (at < 0 || at >= rows.size()) return new NavigationPanel.Item("");
         GlassesMenu.Row row = rows.get(at);
-        return new NavigationPanel.Item(row.title(), menu.summary(this, row),
+        return new NavigationPanel.Item(row.title(), MouseSettings.owns(row)
+                ? mouse.summary(row) : menu.summary(this, row),
                 SettingsIcons.forRow(row.title(), GlassesMenu.ROOT.equals(row.parent())), row.icon());
     }
 
     private void render() {
+        panel.removeCallbacks(refreshMouse);
+        if ((MouseSettings.PAGE.equals(page) || GlassesMenu.RESULTS.equals(page)) && mouse.enabled())
+            panel.postDelayed(refreshMouse, 750);
         String hint = getString(unavailable ? R.string.control_unavailable : R.string.navigation_help);
         NavigationPanel.Item current = rows.isEmpty() ? new NavigationPanel.Item("No matching settings") : item(index);
         String heading = GlassesMenu.ROOT.equals(page) ? getString(R.string.app_name) : page;

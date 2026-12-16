@@ -16,6 +16,10 @@
       "target": "com.android.settings/.Settings$ConnectedDeviceDashboardActivity"
     },
     {
+      "title": "Mouse",
+      "summary": "D06 Pro ring controls"
+    },
+    {
       "title": "Apps",
       "summary": "Recent apps, default apps",
       "icon": "ic_apps",
@@ -110,6 +114,17 @@
       "title": "All Android settings",
       "target": "android.settings.SETTINGS"
     }
+  ],
+  "Mouse": [
+    { "title": "Ring controls", "key": "enabled", "summary": "System-wide D06 Pro mouse" },
+    { "title": "Invert", "summary": "Movement, buttons, scrolling" },
+    { "title": "Pointer size", "key": "size", "summary": "Small or extra small cursor" },
+    { "title": "Hide on scroll", "key": "hide", "summary": "Hide pointer while scrolling" }
+  ],
+  "Invert": [
+    { "title": "Movement", "key": "movement", "summary": "Reverse both axes" },
+    { "title": "Buttons", "key": "buttons", "summary": "Swap left and right" },
+    { "title": "Scrolling", "key": "scroll", "summary": "Reverse up and down" }
   ],
   "Network & internet": [
     {

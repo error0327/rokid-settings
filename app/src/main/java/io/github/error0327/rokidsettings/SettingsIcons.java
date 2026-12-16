@@ -7,6 +7,7 @@ final class SettingsIcons {
 
     static int forRow(String title, boolean category) {
         return switch (title.toLowerCase(Locale.ROOT)) {
+            case "mouse" -> R.drawable.ic_mouse;
             case "search settings" -> android.R.drawable.ic_menu_search;
             case "network & internet", "wi-fi" -> android.R.drawable.ic_menu_compass;
             case "connected devices", "bluetooth" -> android.R.drawable.stat_sys_data_bluetooth;

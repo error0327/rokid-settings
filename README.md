@@ -14,9 +14,40 @@ Open the gear to start at **Network & internet**. Swipe once to select the next 
 
 The home screen follows the 17 categories observed on the Rokid glasses. The app loads category icons from the installed system Settings package and uses local alternatives when the firmware has different artwork. Battery percentage, available storage, location status, and device name come from the device.
 
-The app owns the main menu and one level of shortcuts. For example, **Connected devices → Connection preferences** and **System → Developer options** open the native Android pages. Apps, Battery, Storage, Wallpaper, Passwords & accounts, and About phone open directly in Android. A control embedded in a larger Android page opens that page and requests a highlight on the control. When the firmware exposes no direct destination, the app offers the containing menu or the Android homepage.
+The app owns the main menu and shortcut lists. For example, **Connected devices → Connection preferences** and **System → Developer options** open the native Android pages. Apps, Battery, Storage, Wallpaper, Passwords & accounts, and About phone open directly in Android. A control embedded in a larger Android page opens that page and requests a highlight on the control. When the firmware exposes no direct destination, the app offers the containing menu or the Android homepage.
 
 [Main menu on the glasses](docs/screenshots/settings-home.png) · [Connected devices submenu](docs/screenshots/settings-connected.png)
+
+### Use a D06 Pro ring mouse across apps
+
+Open **Mouse** below **Connected devices**. Set each option separately. Choices are saved even when **Ring controls** is off.
+
+* **Invert → Movement** reverses both pointer axes for a ring worn rotated 180°.
+* **Invert → Buttons** swaps the primary and secondary mouse buttons. Apps decide how to handle a secondary click.
+* **Invert → Scrolling** reverses vertical swipes and wheel direction. Horizontal swipes retain their direction.
+* **Pointer size** cycles through Standard (30 px), Small (19 px) and Extra small (12 px).
+* **Hide on scroll** starts on. The pointer stays at its previous location and reappears on movement. The D06 sends a drag followed by a return trip. The helper converts recognized drags to centered touch swipes and suppresses the return trip. A real wheel event scrolls at the pointer.
+
+#### Start or stop the helper
+
+This is an experimental feature for the D06 Pro on Rokid Android 12. It needs **Settings touchpad navigation** in Accessibility for its pointer overlay and an owner-started ADB helper to handle the mouse. **Only use a trusted APK and script.** The helper runs with shell privileges, which include input injection across apps. It uses Android internal APIs that may change on other firmware. No root or secure-settings grant is needed for mouse control.
+
+1. Install the APK and pair the ring. Follow the wireless debugging steps below and verify the glasses serial and owner user 0.
+2. In the project directory, replace `SERIAL` with the glasses serial and run these commands.
+
+```sh
+adb -s SERIAL push tools/mouse.sh /data/local/tmp/rokid-mouse.sh
+adb -s SERIAL shell sh /data/local/tmp/rokid-mouse.sh
+```
+
+3. Turn on **Mouse → Ring controls**. Enable **Settings touchpad navigation** if prompted. Wait for **Active** and move the ring. **Waiting for D06 Pro** means the helper is running but has no mouse. **Start ADB helper** means the app has no live connection. Repeat the second command after reboot, a force-stop or an app update.
+4. Switch **Ring controls** off with the glasses touchpad to return the mouse to Android. To also stop the idle helper, run the following command.
+
+```sh
+adb -s SERIAL shell sh /data/local/tmp/rokid-mouse.sh stop
+```
+
+The helper exclusively reads one Bluetooth mouse interface matching D06 Pro, vendor 248a and product 0101. It leaves the temple touchpad and the ring's separate keyboard and media interfaces alone. Those interfaces cannot be inverted here. Disconnecting, turning off the service or exiting the helper releases the mouse. Android's original pointer may briefly remain visible after connection until it fades. Apps using pointer capture or custom gesture handling can behave differently.
 
 ### Browse Developer option
 
@@ -61,4 +92,4 @@ Tap the **Advance Settings** heading or hold the selected row to open **Settings
 
 ### Build
 
-Use JDK 17 and Android SDK 35. On Windows, run `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug`. The installable file is `app/build/outputs/apk/debug/Advance Settings.apk`.
+Use JDK 17, Android SDK 35, NDK 28.2.13676358 and CMake 3.22.1. On Windows, run `.\gradlew.bat testDebugUnitTest assembleDebug lintDebug`. The installable file is `app/build/outputs/apk/debug/Advance Settings.apk`.

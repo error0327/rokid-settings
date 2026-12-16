@@ -26,6 +26,9 @@
             </intent-filter>
         </activity>
         <activity android:name=".SettingsSetupActivity" android:exported="false" />
+        <provider android:name=".RingProvider"
+            android:authorities="io.github.error0327.rokidsettings.ring"
+            android:exported="true" android:permission="android.permission.DUMP" />
         <service
             android:name=".SettingsNavigationService"
             android:exported="true"

@@ -5,13 +5,20 @@ plugins {
 android {
     namespace 'io.github.error0327.rokidsettings'
     compileSdk 35
+    ndkVersion '28.2.13676358'
+    externalNativeBuild {
+        cmake {
+            path file('src/main/jni/CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
 
     defaultConfig {
         applicationId 'io.github.error0327.rokidsettings'
         minSdk 31
         targetSdk 34
-        versionCode 19
-        versionName '0.7.2'
+        versionCode 21
+        versionName '0.8.1'
     }
 
     compileOptions {
