@@ -28,6 +28,7 @@ Open **Mouse** below **Connected devices**. Set each option separately. Choices 
 * **Button actions** lets you change what each physical press does. Left and right are from your perspective with the ring rotated 180°. Tap a row to cycle through Original, Click, Android Back, Select focused, Up one step, Down one step and Disabled. **Click** presses at the pointer's position. **Select focused** activates the item selected by keyboard navigation.
 * **Pointer size** cycles through Standard (30 px), Small (19 px) and Extra small (12 px).
 * **Hide on scroll** starts on. The pointer stays at its previous location and reappears on movement. The D06 sends a drag followed by a return trip. The helper converts recognized drags to centered touch swipes and suppresses the return trip. A real wheel event scrolls at the pointer.
+* **Keep active** is optional. Turn it on to reconnect the running helper if Android frees the Settings process while you use another app. You can leave Advance Settings once **Ring controls** shows **Active**.
 
 | Physical control with ring reversed | Initial action |
 | --- | --- |
@@ -49,7 +50,7 @@ adb -s SERIAL push tools/mouse.sh /data/local/tmp/rokid-mouse.sh
 adb -s SERIAL shell sh /data/local/tmp/rokid-mouse.sh
 ```
 
-3. Turn on **Mouse → Ring controls**. Enable **Settings touchpad navigation** if prompted. Wait for **Active** and move the ring. **Waiting for D06 Pro** means the helper is running but has no mouse. **Start ADB helper** means the app has no live connection. Repeat the second command after reboot, a force-stop or an app update.
+3. Turn on **Mouse → Ring controls**. Enable **Settings touchpad navigation** if prompted. Wait for **Active** and move the ring. **Waiting for D06 Pro** means the helper is running but has no mouse. **Start ADB helper** means the app has no live connection. Repeat the second command after reboot, a manual force-stop or an app update.
 4. Switch **Ring controls** off with the glasses touchpad to return the mouse to Android. To also stop the idle helper, run the following command.
 
 ```sh
@@ -57,6 +58,12 @@ adb -s SERIAL shell sh /data/local/tmp/rokid-mouse.sh stop
 ```
 
 The helper exclusively reads one Bluetooth mouse interface matching D06 Pro, vendor 248a and product 0101. The glasses touchpad remains available. Disconnecting, turning off the service or exiting the helper releases the mouse. Android's original pointer may briefly remain visible after connection until it fades. Apps using pointer capture or custom gesture handling can behave differently.
+
+#### Keep the ring working when Rokid closes Settings
+
+On the tested glasses, Rokid can force-stop a background app and remove its Accessibility service. For recovery in this case, enable **Settings touchpad navigation**, give the [optional recovery grant](#optional-recovery-after-a-force-stop) and turn on **Mouse → Keep active**. The helper must already be running. Recovery can take a few seconds and does not open the menu over the foreground app.
+
+The helper checks the Android exit record for the connected Settings process and matches the stopping process to Rokid's assistant service. Only that match allows automatic restoration of previously enabled touchpad navigation. If the firmware reports no matching reason or the owner manually stops the app, the helper exits. A normal Accessibility switch-off stays off. To disable recovery, switch off **Keep active**. To stop remapping too, switch off **Ring controls**.
 
 ### Browse Developer option
 

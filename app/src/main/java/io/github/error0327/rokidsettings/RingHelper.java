@@ -3,6 +3,7 @@ package io.github.error0327.rokidsettings;
 import android.content.AttributionSource;
 import android.os.Binder;
 import android.os.Bundle;
+import android.os.DeadObjectException;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
@@ -25,18 +26,38 @@ public final class RingHelper {
     private long down;
     private boolean touch;
     private int pressed;
+    private boolean keepActive;
+    private int providerPid;
 
     public static void main(String[] args) throws Exception {
         System.load(args[0]);
         RingHelper helper = new RingHelper();
-        IBinder channel = connect();
+        helper.run();
+    }
+
+    private void run() throws Exception {
+        IBinder channel = connect(false);
         System.out.println("Ready");
-        helper.session(channel);
+        while (true) {
+            try {
+                session(channel);
+                return;
+            } catch (DeadObjectException lost) {
+                // session() closes the input device before any retry. Never
+                // reopen Settings on a manual stop, app update or opt-out.
+                if (!keepActive || channel.isBinderAlive()) return;
+                keepActive = false;
+                RingRecovery.Decision decision = RingRecovery.afterExit(providerPid);
+                if (decision == RingRecovery.Decision.STOP) return;
+                channel = connect(decision == RingRecovery.Decision.RESTORE_SERVICE);
+                System.out.println("Reconnected to Settings (" + decision + ")");
+            }
+        }
     }
 
     // Obtain the app's channel using the same provider lookup as Android's
     // content command. Release the provider reference immediately.
-    private static IBinder connect() throws Exception {
+    private IBinder connect(boolean restore) throws Exception {
         Object am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null);
         Class<?> api = Class.forName("android.app.IActivityManager");
         Binder token = new Binder();
@@ -49,25 +70,28 @@ public final class RingHelper {
             AttributionSource shell = new AttributionSource.Builder(2000).setPackageName("com.android.shell").build();
             Bundle result = (Bundle) Class.forName("android.content.IContentProvider")
                     .getMethod("call", AttributionSource.class, String.class, String.class, String.class, Bundle.class)
-                    .invoke(provider, shell, name, "connect", null, null);
+                    .invoke(provider, shell, name, restore ? "recover" : "connect", null, null);
+            providerPid = result.getInt("pid");
             return result.getBinder("pointer");
         } finally {
             api.getMethod("removeContentProviderExternal", String.class, IBinder.class).invoke(am, name, token);
         }
     }
 
-    private static int report(IBinder channel, int state) throws RemoteException {
+    private int report(IBinder channel, int state) throws RemoteException {
         return report(channel, state, false);
     }
 
-    private static int report(IBinder channel, int state, boolean acceptCenter) throws RemoteException {
+    private int report(IBinder channel, int state, boolean acceptCenter) throws RemoteException {
         Parcel data = Parcel.obtain(), reply = Parcel.obtain();
         try {
             data.writeInt(state);
             data.writeBoolean(acceptCenter);
             if (!channel.transact(IBinder.FIRST_CALL_TRANSACTION, data, reply, 0))
                 throw new RemoteException("Ring service unavailable");
-            return reply.readInt();
+            int result = reply.readInt();
+            keepActive = reply.readBoolean();
+            return result;
         } finally {
             data.recycle();
             reply.recycle();

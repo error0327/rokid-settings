@@ -8,7 +8,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.View;
 
-/** Recover only a previously connected service, in response to a foreground shortcut. */
+/** Recover only the owner's previously connected service, with the optional ADB grant. */
 final class TouchpadAccess {
     private static final String SERVICES = Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES;
     private static final String WAS_CONNECTED = "touchpad_was_connected";
@@ -38,7 +38,7 @@ final class TouchpadAccess {
         return containsService(context, Settings.Secure.getString(context.getContentResolver(), SERVICES));
     }
 
-    private static boolean canRestore(Context context) {
+    static boolean canRestore(Context context) {
         return context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
                 == PackageManager.PERMISSION_GRANTED && context.getSharedPreferences("navigation",
                 Context.MODE_PRIVATE).getBoolean(WAS_CONNECTED, false);
@@ -48,8 +48,7 @@ final class TouchpadAccess {
         return SettingsNavigationService.isConnected() || isEnabled(context) || canRestore(context);
     }
 
-    private boolean ensureEnabled() {
-        Context context = panel.getContext();
+    static boolean ensureEnabled(Context context) {
         String services = Settings.Secure.getString(context.getContentResolver(), SERVICES);
         if (containsService(context, services)) return true;
         if (!canRestore(context)) return false;
@@ -65,7 +64,7 @@ final class TouchpadAccess {
 
     void afterConnectionAttempt(Runnable action) {
         if (pending != null) return;
-        if (SettingsNavigationService.isConnected() || !ensureEnabled()) {
+        if (SettingsNavigationService.isConnected() || !ensureEnabled(panel.getContext())) {
             action.run();
             return;
         }

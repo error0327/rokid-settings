@@ -90,6 +90,10 @@ final class RingPointer extends View {
         return true;
     }
 
+    boolean keepActive() {
+        return !stopped && settings.keepActive();
+    }
+
     // Deliver a queued press only between gestures, once per key release.
     int report(int state, boolean acceptCenter) {
         if (stopped || !settings.enabled()) return -1;

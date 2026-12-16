@@ -120,7 +120,8 @@
     { "title": "Invert", "summary": "Movement, buttons, scrolling" },
     { "title": "Button actions", "summary": "Ring worn upside down" },
     { "title": "Pointer size", "key": "size", "summary": "Small or extra small cursor" },
-    { "title": "Hide on scroll", "key": "hide", "summary": "Hide pointer while scrolling" }
+    { "title": "Hide on scroll", "key": "hide", "summary": "Hide pointer while scrolling" },
+    { "title": "Keep active", "key": "keep", "summary": "Recover ring after Rokid closes Settings" }
   ],
   "Button actions": [
     { "title": "Right button", "key": "right", "summary": "Assign right button action" },

@@ -163,7 +163,8 @@ public final class SettingsActivity extends Activity {
             } else {
                 mouse.change(selected.key());
                 render();
-                if ("enabled".equals(selected.key()) && mouse.enabled()) {
+                if (("enabled".equals(selected.key()) && mouse.enabled())
+                        || ("keep".equals(selected.key()) && mouse.keepActive())) {
                     touchpad.afterConnectionAttempt(() -> {
                         if (!SettingsNavigationService.isConnected()) {
                             Intent setup = NativeSettings.touchpadSettings(this);

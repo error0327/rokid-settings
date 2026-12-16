@@ -20,15 +20,29 @@ public final class RingProvider extends ContentProvider {
             RingPointer pointer = SettingsNavigationService.activePointer();
             int state = data.readInt();
             reply.writeInt(pointer == null ? -1 : pointer.report(state, data.readBoolean()));
+            reply.writeBoolean(pointer != null && pointer.keepActive());
             return true;
         }
     };
 
     @Override public Bundle call(String method, String arg, Bundle extras) {
-        if (!"connect".equals(method) || Binder.getCallingUid() != SHELL_UID)
+        if (Binder.getCallingUid() != SHELL_UID)
             throw new SecurityException("ADB shell only");
+        if ("recover".equals(method)) {
+            if (new MouseSettings(getContext()).keepActive()) {
+                long identity = Binder.clearCallingIdentity();
+                try {
+                    TouchpadAccess.ensureEnabled(getContext());
+                } finally {
+                    Binder.restoreCallingIdentity(identity);
+                }
+            }
+        } else if (!"connect".equals(method)) {
+            throw new IllegalArgumentException("Unknown method");
+        }
         Bundle result = new Bundle();
         result.putBinder("pointer", channel);
+        result.putInt("pid", android.os.Process.myPid());
         return result;
     }
 
