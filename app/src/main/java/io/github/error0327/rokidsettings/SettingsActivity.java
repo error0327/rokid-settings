@@ -158,8 +158,8 @@ public final class SettingsActivity extends Activity {
         if (GlassesMenu.SEARCH.equals(selected.title())) {
             search();
         } else if (MouseSettings.owns(selected)) {
-            if (MouseSettings.INVERT.equals(selected.title())) {
-                enter(MouseSettings.INVERT);
+            if (selected.key().isEmpty() && menu.hasPage(selected.title())) {
+                enter(selected.title());
             } else {
                 mouse.change(selected.key());
                 render();

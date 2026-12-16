@@ -3,7 +3,8 @@ package io.github.error0327.rokidsettings;
 /** One Linux SYN_REPORT at a time. Display coordinates are in physical pixels. */
 final class RingMotion {
     static final int MOVE = 1, BUTTONS = 2, SCROLL = 4, HIDE = 8;
-    enum Action { NONE, MOUSE, WHEEL, START, SWIPE, END, CANCEL }
+    enum Action { NONE, MOUSE, WHEEL, START, SWIPE, END, CANCEL, BUTTON }
+    ButtonAction button = ButtonAction.ORIGINAL;
     final int width, height;
     int x, y, buttons, vertical, horizontal;
     int swipeX, swipeY;
@@ -34,12 +35,14 @@ final class RingMotion {
                 returnDeadline = now + 350;
                 if (held != 0) {
                     steps = 0;
-                    return Action.CANCEL;
+                    return button == ButtonAction.ORIGINAL ? Action.CANCEL : Action.NONE;
                 }
+                if (button != ButtonAction.ORIGINAL)
+                    return steps == length ? Action.BUTTON : Action.NONE;
                 return Action.END;
             }
             advance();
-            return Action.SWIPE;
+            return button == ButtonAction.ORIGINAL ? Action.SWIPE : Action.NONE;
         }
         if (steps > 0 && now <= returnDeadline && held == 0 && dx == -stepX && dy == -stepY
                 && vertical == 0 && horizontal == 0) {
@@ -54,6 +57,14 @@ final class RingMotion {
             stepY = dy;
             sign = dy == 0 ? 1 : scrollSign;
             swiping = true;
+            // Worn 180 degrees around, the right button sends 16 x -14,
+            // and the left sends 16 x +14. Decode before pointer inversion.
+            button = dx == 0 ? ButtonAction.ORIGINAL
+                    : ButtonAction.read(flags, dx < 0 ? ButtonAction.RIGHT : ButtonAction.LEFT);
+            if (button != ButtonAction.ORIGINAL) {
+                steps = 1;
+                return Action.NONE;
+            }
             visible = !hide;
             swipeX = (width - sign * dx * length) / 2;
             swipeY = (height - sign * dy * length) / 2;

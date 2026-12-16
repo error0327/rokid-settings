@@ -19,7 +19,7 @@ public final class RingProvider extends ContentProvider {
                 return false;
             RingPointer pointer = SettingsNavigationService.activePointer();
             int state = data.readInt();
-            reply.writeInt(pointer == null ? -1 : pointer.report(state));
+            reply.writeInt(pointer == null ? -1 : pointer.report(state, data.readBoolean()));
             return true;
         }
     };

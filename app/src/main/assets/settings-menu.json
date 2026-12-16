@@ -118,8 +118,14 @@
   "Mouse": [
     { "title": "Ring controls", "key": "enabled", "summary": "System-wide D06 Pro mouse" },
     { "title": "Invert", "summary": "Movement, buttons, scrolling" },
+    { "title": "Button actions", "summary": "Ring worn upside down" },
     { "title": "Pointer size", "key": "size", "summary": "Small or extra small cursor" },
     { "title": "Hide on scroll", "key": "hide", "summary": "Hide pointer while scrolling" }
+  ],
+  "Button actions": [
+    { "title": "Right button", "key": "right", "summary": "Assign right button action" },
+    { "title": "Left button", "key": "left", "summary": "Assign left button action" },
+    { "title": "Center press", "key": "center", "summary": "Assign scroll button action" }
   ],
   "Invert": [
     { "title": "Movement", "key": "movement", "summary": "Reverse both axes" },

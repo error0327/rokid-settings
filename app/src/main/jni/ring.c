@@ -46,9 +46,9 @@ JNIEXPORT jint JNICALL JNI(grab)(JNIEnv *env, jclass cls) {
 
 // frame = relative x, y, vertical wheel, horizontal wheel, held buttons, key code and value.
 // Preserve partial reports between polls. On dropped events, fail open.
-JNIEXPORT jint JNICALL JNI(readFrame)(JNIEnv *env, jclass cls, jint fd, jintArray frame) {
+JNIEXPORT jint JNICALL JNI(readFrame)(JNIEnv *env, jclass cls, jint fd, jintArray frame, jint timeout_ms) {
     struct pollfd p = { .fd = fd, .events = POLLIN };
-    int ready = poll(&p, 1, 250);
+    int ready = poll(&p, 1, timeout_ms);
     if (ready <= 0) return ready;
     jint values[7];
     (*env)->GetIntArrayRegion(env, frame, 0, 7, values);

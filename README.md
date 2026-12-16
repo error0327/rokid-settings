@@ -23,10 +23,19 @@ The app owns the main menu and shortcut lists. For example, **Connected devices 
 Open **Mouse** below **Connected devices**. Set each option separately. Choices are saved even when **Ring controls** is off.
 
 * **Invert → Movement** reverses both pointer axes for a ring worn rotated 180°.
-* **Invert → Buttons** swaps the primary and secondary mouse buttons. Apps decide how to handle a secondary click.
-* **Invert → Scrolling** reverses vertical swipes and wheel direction. Horizontal swipes retain their direction.
+* **Invert → Buttons** swaps ordinary primary and secondary mouse clicks. Explicit button assignments keep their chosen action.
+* **Invert → Scrolling** reverses vertical swipes and wheel direction.
+* **Button actions** lets you change what each physical press does. Left and right are from your perspective with the ring rotated 180°. Tap a row to cycle through Original, Click, Android Back, Select focused, Up one step, Down one step and Disabled. **Click** presses at the pointer's position. **Select focused** activates the item selected by keyboard navigation.
 * **Pointer size** cycles through Standard (30 px), Small (19 px) and Extra small (12 px).
 * **Hide on scroll** starts on. The pointer stays at its previous location and reappears on movement. The D06 sends a drag followed by a return trip. The helper converts recognized drags to centered touch swipes and suppresses the return trip. A real wheel event scrolls at the pointer.
+
+| Physical control with ring reversed | Initial action |
+| --- | --- |
+| Right button | Android Back |
+| Left button | Click |
+| Center press | Original (Enter on the tested glasses) |
+
+The D06 Pro reports side presses as horizontal drags. The helper recognizes the two 16-step sequences and consumes the return movement. Choosing **Original** restores the horizontal swipe on that side. A gesture producing the exact same sequence cannot be distinguished from a physical button press. Vertical scrolling stays independent. For the center button, the Accessibility service handles the ring's two-key sequence only if you choose a custom action.
 
 #### Start or stop the helper
 
@@ -47,7 +56,7 @@ adb -s SERIAL shell sh /data/local/tmp/rokid-mouse.sh
 adb -s SERIAL shell sh /data/local/tmp/rokid-mouse.sh stop
 ```
 
-The helper exclusively reads one Bluetooth mouse interface matching D06 Pro, vendor 248a and product 0101. It leaves the temple touchpad and the ring's separate keyboard and media interfaces alone. Those interfaces cannot be inverted here. Disconnecting, turning off the service or exiting the helper releases the mouse. Android's original pointer may briefly remain visible after connection until it fades. Apps using pointer capture or custom gesture handling can behave differently.
+The helper exclusively reads one Bluetooth mouse interface matching D06 Pro, vendor 248a and product 0101. The glasses touchpad remains available. Disconnecting, turning off the service or exiting the helper releases the mouse. Android's original pointer may briefly remain visible after connection until it fades. Apps using pointer capture or custom gesture handling can behave differently.
 
 ### Browse Developer option
 

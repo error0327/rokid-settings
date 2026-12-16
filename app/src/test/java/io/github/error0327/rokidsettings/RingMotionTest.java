@@ -52,6 +52,44 @@ public class RingMotionTest {
         assertEquals(240, m.x);
     }
 
+    @Test public void reversedSideButtonsFireOnceWithoutMovingOrHidingThePointer() {
+        int map = ButtonAction.pack(ButtonAction.BACK, ButtonAction.CLICK);
+        for (int flags = 0; flags < 16; flags++) {
+            for (int dx : new int[]{-14, 14}) {
+                frame(1, -1, 0, 0, flags);
+                int x = m.x, y = m.y;
+                for (int i = 0; i < 16; i++)
+                    assertEquals(NONE, frame(dx, 0, 0, 1, flags | map));
+                assertEquals(BUTTON, frame(0, 0, 0, 0, flags | map));
+                assertEquals(dx < 0 ? ButtonAction.BACK : ButtonAction.CLICK, m.button);
+                for (int i = 0; i < 16; i++)
+                    assertEquals(NONE, frame(-dx, 0, 0, 0, flags | map));
+                assertTrue(m.visible);
+                assertEquals(x, m.x);
+                assertEquals(y, m.y);
+                assertEquals(0, m.buttons);
+            }
+        }
+    }
+
+    @Test public void incompleteSidePressCannotTriggerBackOrClick() {
+        int flags = ButtonAction.pack(ButtonAction.BACK, ButtonAction.CLICK);
+        for (int i = 0; i < 12; i++) assertEquals(NONE, frame(-14, 0, 0, 1, flags));
+        assertEquals(NONE, frame(0, 0, 0, 0, flags));
+        assertEquals(START, frame(0, 32, 0, 1, flags));
+        assertEquals(ButtonAction.ORIGINAL, m.button);
+    }
+
+    @Test public void sideAssignmentIsLatchedAndCanBeDisabledIndependently() {
+        int initial = ButtonAction.pack(ButtonAction.DISABLED, ButtonAction.ORIGINAL);
+        int changed = ButtonAction.pack(ButtonAction.CLICK, ButtonAction.BACK);
+        assertEquals(NONE, frame(-14, 0, 0, 1, initial));
+        for (int i = 1; i < 16; i++) assertEquals(NONE, frame(-14, 0, 0, 1, changed));
+        assertEquals(BUTTON, frame(0, 0, 0, 0, changed));
+        assertEquals(ButtonAction.DISABLED, m.button);
+        assertEquals(START, frame(14, 0, 0, 1, initial));
+    }
+
     @Test public void ordinaryDragAndClicksDoNotBecomeScroll() {
         assertEquals(MOUSE, frame(0, 0, 0, 1, BUTTONS));
         assertEquals(2, m.buttons);

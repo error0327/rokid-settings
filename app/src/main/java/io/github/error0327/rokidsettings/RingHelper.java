@@ -18,7 +18,7 @@ import static android.view.MotionEvent.*;
 /** Run only by the owner's ADB shell. No app component has input injection privileges. */
 public final class RingHelper {
     private static native int grab();
-    private static native int readFrame(int fd, int[] frame);
+    private static native int readFrame(int fd, int[] frame, int timeoutMs);
     private static native void release(int fd);
     private final Object input;
     private final Method inject, setButton;
@@ -57,9 +57,14 @@ public final class RingHelper {
     }
 
     private static int report(IBinder channel, int state) throws RemoteException {
+        return report(channel, state, false);
+    }
+
+    private static int report(IBinder channel, int state, boolean acceptCenter) throws RemoteException {
         Parcel data = Parcel.obtain(), reply = Parcel.obtain();
         try {
             data.writeInt(state);
+            data.writeBoolean(acceptCenter);
             if (!channel.transact(IBinder.FIRST_CALL_TRANSACTION, data, reply, 0))
                 throw new RemoteException("Ring service unavailable");
             return reply.readInt();
@@ -104,8 +109,10 @@ public final class RingHelper {
             int[] frame = new int[7];
             try {
                 while (true) {
-                    if (report(channel, cursor(m)) < 0) break;
-                    int result = readFrame(fd, frame);
+                    flags = report(channel, cursor(m), !touch && pressed == 0);
+                    if (flags < 0) break;
+                    perform(ButtonAction.read(flags, ButtonAction.CENTER), m);
+                    int result = readFrame(fd, frame, (flags & ButtonAction.CUSTOM_CENTER) != 0 ? 35 : 250);
                     if (result < 0) break;
                     if (result == 0) continue;
                     // The owner may have switched off the helper during poll().
@@ -132,6 +139,7 @@ public final class RingHelper {
 
     private void dispatch(RingMotion.Action action, RingMotion m) throws Exception {
         switch (action) {
+            case BUTTON -> perform(m.button, m);
             case START -> {
                 touch = true;
                 motion(m, ACTION_DOWN, 0, 0);
@@ -161,6 +169,36 @@ public final class RingHelper {
             }
             case NONE -> { }
         }
+    }
+
+    private void perform(ButtonAction action, RingMotion m) throws Exception {
+        if (action == ButtonAction.CLICK) {
+            // An explicit click is always primary, even with Invert buttons on.
+            m.buttons = BUTTON_PRIMARY;
+            dispatch(RingMotion.Action.MOUSE, m);
+            m.buttons = 0;
+            dispatch(RingMotion.Action.MOUSE, m);
+            return;
+        }
+        int code = switch (action) {
+            case BACK -> KeyEvent.KEYCODE_BACK;
+            case SELECT -> KeyEvent.KEYCODE_DPAD_CENTER;
+            case UP -> KeyEvent.KEYCODE_DPAD_UP;
+            case DOWN -> KeyEvent.KEYCODE_DPAD_DOWN;
+            default -> KeyEvent.KEYCODE_UNKNOWN;
+        };
+        if (code != KeyEvent.KEYCODE_UNKNOWN) {
+            KeyEvent press = keyboardEvent(KeyEvent.ACTION_DOWN, code);
+            send(press);
+            send(KeyEvent.changeAction(press, KeyEvent.ACTION_UP));
+        }
+    }
+
+    private static KeyEvent keyboardEvent(int action, int code) {
+        // The two-argument constructor leaves eventTime at zero. Android
+        // can discard those events as stale before the focused app sees them.
+        long now = SystemClock.uptimeMillis();
+        return new KeyEvent(now, now, action, code, 0, 0, -1, 0, 0, InputDevice.SOURCE_KEYBOARD);
     }
 
     private void motion(RingMotion m, int action, int buttons, int button) throws Exception {
@@ -205,6 +243,6 @@ public final class RingHelper {
             default -> KeyEvent.KEYCODE_UNKNOWN;
         };
         if (code != KeyEvent.KEYCODE_UNKNOWN)
-            send(new KeyEvent(value == 0 ? KeyEvent.ACTION_UP : KeyEvent.ACTION_DOWN, code));
+            send(keyboardEvent(value == 0 ? KeyEvent.ACTION_UP : KeyEvent.ACTION_DOWN, code));
     }
 }

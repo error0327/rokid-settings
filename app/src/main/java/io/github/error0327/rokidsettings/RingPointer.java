@@ -9,8 +9,11 @@ import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import java.util.concurrent.ArrayBlockingQueue;
 
 /** A non-touchable pointer. The Binder channel carries flags and cursor state only. */
 final class RingPointer extends View {
@@ -19,6 +22,8 @@ final class RingPointer extends View {
     private final WindowManager.LayoutParams params;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final MouseSettings settings;
+    private final ArrayBlockingQueue<ButtonAction> centerPresses = new ArrayBlockingQueue<>(8);
+    private ButtonAction heldCenter = ButtonAction.ORIGINAL;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path arrow = new Path();
     private volatile boolean stopped;
@@ -63,9 +68,30 @@ final class RingPointer extends View {
         canvas.drawPath(arrow, paint);
     }
 
-    // Called from a Binder thread. The helper can report cursor state
-    // and read the wearer's choices, never request arbitrary actions.
-    int report(int state) {
+    // The D06 consumer interface sends a notification prefix (204), then
+    // scan 158, which Rokid maps to Enter. Never grab its other media keys.
+    boolean centerKey(KeyEvent event) {
+        int scan = event.getScanCode();
+        if (scan != 204 && scan != 158) return false;
+        InputDevice device = event.getDevice();
+        if (device == null || device.getVendorId() != 0x248a || device.getProductId() != 0x0101
+                || !device.getName().startsWith("D06 Pro ")) return false;
+        ButtonAction assignment = MouseSettings.READY.equals(status)
+                ? settings.assignment("center") : ButtonAction.ORIGINAL;
+        if (scan == 204) return assignment != ButtonAction.ORIGINAL;
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0)
+            heldCenter = assignment;
+        if (heldCenter == ButtonAction.ORIGINAL) return false;
+        if (event.getAction() == KeyEvent.ACTION_UP) {
+            if (!event.isCanceled() && MouseSettings.READY.equals(status))
+                centerPresses.offer(heldCenter);
+            heldCenter = ButtonAction.ORIGINAL;
+        }
+        return true;
+    }
+
+    // Deliver a queued press only between gestures, once per key release.
+    int report(int state, boolean acceptCenter) {
         if (stopped || !settings.enabled()) return -1;
         main.post(() -> {
             if (stopped) return;
@@ -73,13 +99,21 @@ final class RingPointer extends View {
             main.postDelayed(offline, 3000);
             if (state != last) render(state);
         });
-        return dimensions | settings.flags();
+        // The helper requests display dimensions before grabbing a device.
+        // Once connected it requests live options on each report.
+        if (state < 0) {
+            centerPresses.clear();
+            return dimensions;
+        }
+        ButtonAction center = acceptCenter ? centerPresses.poll() : null;
+        return settings.flags() | (center == null ? 0 : center.ordinal() << ButtonAction.CENTER);
     }
 
     void resize() { render(last); }
 
     private void render(int state) {
         if (stopped) return;
+        if (state < 0) centerPresses.clear();
         last = state;
         status = switch (state) {
             case -3 -> "Start ADB helper";

@@ -233,6 +233,7 @@ public final class SettingsNavigationService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        if (pointer != null && pointer.centerKey(event)) return true;
         // The panel also receives input injected directly into the focused window.
         return panel != null && !panel.hasWindowFocus() && handleKey(event);
     }
