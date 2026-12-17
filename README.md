@@ -67,7 +67,7 @@ The helper checks the Android exit record for the connected Settings process and
 
 ### Browse Developer option
 
-Choose **Developer option** just above **All Android settings** on the main menu. This shortcut lists the controls on the audited Rokid firmware in their original order, with a short explanation for each. Swipe once per control or use **Search settings** to find one by name.
+Choose **Developer option** just above **All Android settings** on the main menu. **Wireless debugging** is selected first. The remaining controls follow the order on the Rokid firmware. Swipe once per control or use **Search settings** to find one by name.
 
 Tap **System Tracing** to open its Android page. With **Settings touchpad navigation** enabled, tapping an embedded control such as **Wireless debugging** activates its row or switch once. Android handles any confirmation it requires. If touchpad navigation is unavailable, choose **Accessibility** to set it up or **Show row** to use the control manually. Back returns to the selected shortcut. **System → Developer options** still opens the original Android menu directly.
 

@@ -525,6 +525,12 @@
   ],
   "Developer option": [
     {
+      "title": "Wireless debugging",
+      "summary": "Debug mode when Wi‑Fi is connected",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "toggle_adb_wireless"
+    },
+    {
       "title": "Use developer options",
       "summary": "Open the Android master switch",
       "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
@@ -617,12 +623,6 @@
       "summary": "Review the option to forget trusted debugging computers",
       "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
       "key": "clear_adb_keys"
-    },
-    {
-      "title": "Wireless debugging",
-      "summary": "Debug mode when Wi‑Fi is connected",
-      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
-      "key": "toggle_adb_wireless"
     },
     {
       "title": "Disable adb authorization timeout",
