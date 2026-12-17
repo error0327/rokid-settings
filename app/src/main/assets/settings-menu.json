@@ -525,15 +525,21 @@
   ],
   "Developer option": [
     {
+      "title": "Use developer options",
+      "summary": "Open the Android master switch",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+    },
+    {
       "title": "Wireless debugging",
       "summary": "Debug mode when Wi‑Fi is connected",
       "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
       "key": "toggle_adb_wireless"
     },
     {
-      "title": "Use developer options",
-      "summary": "Open the Android master switch",
-      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+      "title": "USB debugging",
+      "summary": "Debug mode when USB is connected",
+      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+      "key": "enable_adb"
     },
     {
       "title": "Memory",
@@ -611,12 +617,6 @@
       "summary": "Choose developer controls for Quick Settings",
       "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
       "key": "quick_settings_tiles"
-    },
-    {
-      "title": "USB debugging",
-      "summary": "Debug mode when USB is connected",
-      "target": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
-      "key": "enable_adb"
     },
     {
       "title": "Revoke USB debugging authorizations",
