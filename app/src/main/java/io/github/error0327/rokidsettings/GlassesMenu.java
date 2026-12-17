@@ -30,6 +30,7 @@ final class GlassesMenu {
     static final String SEARCH = "Search settings";
     static final String RESULTS = "Search results";
     static final String ORIGINAL = "All Android settings";
+    static final String ADB_WIFI_ENABLED = "adb_wifi_enabled";
     record Row(String title, String summary, String icon, String target, String key, String parent) {}
 
     private final Map<String, List<Row>> pages = new LinkedHashMap<>();
@@ -79,7 +80,21 @@ final class GlassesMenu {
         return matches;
     }
 
+    private static String debuggingStatus(Context context, String setting) {
+        try {
+            return switch (Settings.Global.getInt(context.getContentResolver(), setting, -1)) {
+                case 1 -> "ON";
+                case 0 -> "OFF";
+                default -> "Status unavailable";
+            };
+        } catch (SecurityException restricted) {
+            return "Status unavailable";
+        }
+    }
+
     String summary(Context context, Row row) {
+        if ("toggle_adb_wireless".equals(row.key())) return debuggingStatus(context, ADB_WIFI_ENABLED);
+        if ("enable_adb".equals(row.key())) return debuggingStatus(context, Settings.Global.ADB_ENABLED);
         if (!ROOT.equals(row.parent())) return row.summary();
         return switch (row.title()) {
             case "Battery" -> {

@@ -4,7 +4,11 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.database.ContentObserver;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.EditText;
@@ -20,6 +24,12 @@ public final class SettingsActivity extends Activity {
     private GlassesMenu menu;
     private MouseSettings mouse;
     private final Runnable refreshMouse = this::render;
+    private final ContentObserver debuggingObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
+        @Override
+        public void onChange(boolean selfChange) {
+            if (DEVELOPER_MENU.equals(page) || GlassesMenu.RESULTS.equals(page)) render();
+        }
+    };
     private NavigationPanel panel;
     private TouchpadAccess touchpad;
     private List<GlassesMenu.Row> rows;
@@ -58,11 +68,16 @@ public final class SettingsActivity extends Activity {
         super.onResume();
         SettingsNavigationService.prepareControl(null);
         SettingsNavigationService.setFullSettingsOpen(false);
+        getContentResolver().registerContentObserver(Settings.Global.getUriFor(GlassesMenu.ADB_WIFI_ENABLED),
+                false, debuggingObserver);
+        getContentResolver().registerContentObserver(Settings.Global.getUriFor(Settings.Global.ADB_ENABLED),
+                false, debuggingObserver);
         reload();
     }
 
     @Override
     protected void onPause() {
+        getContentResolver().unregisterContentObserver(debuggingObserver);
         panel.removeCallbacks(refreshMouse);
         touchpad.cancel();
         super.onPause();
