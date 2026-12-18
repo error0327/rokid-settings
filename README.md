@@ -18,6 +18,12 @@ The app owns the main menu and shortcut lists. For example, **Connected devices 
 
 [Main menu on the glasses](docs/screenshots/settings-home.png) · [Connected devices submenu](docs/screenshots/settings-connected.png)
 
+### Choose a Wi-Fi network
+
+Open **Network & internet → Wi-Fi** or search for **wifi**. Android calls this page **Internet**. Select a network to connect, or tap the gear beside the connected network to open **Network details**. Scroll down to **Frequency** to see the current band. On the tested Rokid Android 12 firmware this value is read-only. The pencil opens the network editor, where **Advanced options** includes metering, proxy and IP settings.
+
+**Wi-Fi preferences** opens Android’s **Network preferences** page. **Saved networks** opens the Wi-Fi list and requests a highlight on the saved networks row. Scroll down and tap that row if needed. This route avoids a crash in the firmware’s standalone saved networks activity. These shortcuts work without a background service or an ADB grant.
+
 ### Use a D06 Pro ring mouse across apps
 
 Open **Mouse** below **Connected devices**. Set each option separately. Choices are saved even when **Ring controls** is off.

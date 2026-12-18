@@ -67,14 +67,20 @@ final class GlassesMenu {
         return null;
     }
 
+    private static String searchText(String text) {
+        return text.toLowerCase(Locale.ROOT).replace('\u2011', '-').replace("wi-fi", "wifi");
+    }
+
     List<Row> rows(String page, String query) {
         if (!RESULTS.equals(page)) return pages.getOrDefault(page, List.of());
-        String match = query.trim().toLowerCase(Locale.ROOT);
+        String match = searchText(query.trim());
         List<Row> matches = new ArrayList<>();
         for (List<Row> group : pages.values()) {
             for (Row row : group) {
-                if (!SEARCH.equals(row.title()) && (row.title().toLowerCase(Locale.ROOT).contains(match)
-                        || row.summary().toLowerCase(Locale.ROOT).contains(match))) matches.add(row);
+                if (SEARCH.equals(row.title())) continue;
+                String title = searchText(row.title());
+                if (title.equals(match)) matches.add(0, row);
+                else if (title.contains(match) || searchText(row.summary()).contains(match)) matches.add(row);
             }
         }
         return matches;

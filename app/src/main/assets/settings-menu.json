@@ -135,6 +135,23 @@
   ],
   "Network & internet": [
     {
+      "title": "Wi-Fi",
+      "summary": "Choose a network or tap its gear",
+      "icon": "ic_settings_wireless",
+      "target": "android.settings.WIFI_SETTINGS"
+    },
+    {
+      "title": "Wi-Fi preferences",
+      "summary": "Auto Wi-Fi, alerts, Wi-Fi Direct",
+      "target": "android.settings.WIFI_IP_SETTINGS"
+    },
+    {
+      "title": "Saved networks",
+      "summary": "Scroll down in Wi-Fi to manage",
+      "target": "android.settings.WIFI_SETTINGS",
+      "key": "saved_networks"
+    },
+    {
       "title": "Internet",
       "target": "android.settings.NETWORK_PROVIDER_SETTINGS"
     },
